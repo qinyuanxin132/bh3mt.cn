@@ -25,7 +25,10 @@ async function cachedBlobUrl(
   return blobUrl;
 }
 
-async function loadCachedModelSource(base: string) {
+async function loadCachedModelSource(
+  base: string,
+  Cubism4ModelSettings: any,
+) {
   const modelUrl = `${base}live2d/ling-v24/ling.model3.json?v=v24-2`;
   const createdUrls: string[] = [];
   const revoke = () => {
@@ -62,18 +65,19 @@ async function loadCachedModelSource(base: string) {
         cachedBlobUrl(resolveAsset(tex), cache, createdUrls),
       ),
     ]);
-    return {
-      source: {
-        ...config,
-        url: modelUrl,
-        FileReferences: {
-          ...refs,
-          Moc: mocUrl,
-          Textures: textureUrls,
-        },
+    const settings = new Cubism4ModelSettings({
+      ...config,
+      url: modelUrl,
+      FileReferences: {
+        ...refs,
+        Moc: mocUrl,
+        Textures: textureUrls,
       },
-      revoke,
-    };
+    });
+    const origResolve = settings.resolveURL.bind(settings);
+    settings.resolveURL = (path: string) =>
+      path.startsWith("blob:") ? path : origResolve(path);
+    return { source: settings, revoke };
   } catch {
     revoke();
     return { source: modelUrl, revoke: () => {} };
@@ -479,7 +483,9 @@ export function initLingLive2D() {
     try {
       await loadCore(base);
       const PIXI = await import("pixi.js");
-      const { Live2DModel } = await import("pixi-live2d-display/cubism4");
+      const { Live2DModel, Cubism4ModelSettings } = await import(
+        "pixi-live2d-display/cubism4"
+      );
       if (disposed) return;
       Live2DModel.registerTicker(PIXI.Ticker);
       modelPoint = new PIXI.Point();
@@ -495,7 +501,7 @@ export function initLingLive2D() {
         sharedTicker: false,
       });
       app.ticker.maxFPS = 30;
-      const cached = await loadCachedModelSource(base);
+      const cached = await loadCachedModelSource(base, Cubism4ModelSettings);
       if (disposed) {
         cached.revoke();
         return;

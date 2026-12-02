@@ -20,6 +20,11 @@ const os = require("node:os");
     const errors = [],
       bad = [];
     p.on("pageerror", (e) => errors.push(e.message));
+    p.on("console", (msg) => {
+      if (msg.type() === "error" || msg.type() === "warning") {
+        console.error(`[browser ${msg.type()}]`, msg.text());
+      }
+    });
     p.on("response", (r) => {
       if (r.status() >= 400) bad.push(`${r.status()} ${r.url()}`);
     });
