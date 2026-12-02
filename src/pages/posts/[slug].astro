@@ -47,38 +47,48 @@ const formatDate = (date: Date) => date.toLocaleDateString('zh-CN', { year: 'num
     </nav>
   </article>
   <script>
-    const content = document.querySelector('.article-content');
-    const toc = document.querySelector('#toc');
-    const headings = [...document.querySelectorAll('.article-content h2, .article-content h3')];
-    if (toc && headings.length) {
-      toc.innerHTML = headings.map((heading, index) => {
-        const id = `section-${index + 1}`;
-        heading.id = id;
-        return `<a class="toc-${heading.tagName.toLowerCase()}" href="#${id}">${heading.textContent}</a>`;
-      }).join('');
-    } else if (toc) {
-      toc.innerHTML = '<span class="muted">这篇文章没有小节目录</span>';
-    }
-    document.querySelectorAll('.article-content pre').forEach((block) => {
-      const button = document.createElement('button');
-      button.className = 'copy-code';
-      button.type = 'button';
-      button.textContent = '复制';
-      button.addEventListener('click', async () => {
-        await navigator.clipboard.writeText(block.querySelector('code')?.textContent ?? block.textContent ?? '');
-        button.textContent = '已复制';
-        window.setTimeout(() => { button.textContent = '复制'; }, 1400);
+    let articleAbort: AbortController | undefined;
+    const initArticlePage = () => {
+      articleAbort?.abort();
+      const content = document.querySelector<HTMLElement>('.article-content');
+      if (!content) return;
+      articleAbort = new AbortController();
+      const { signal } = articleAbort;
+      const toc = document.querySelector('#toc');
+      const headings = [...document.querySelectorAll('.article-content h2, .article-content h3')];
+      if (toc && headings.length) {
+        toc.innerHTML = headings.map((heading, index) => {
+          const id = `section-${index + 1}`;
+          heading.id = id;
+          return `<a class="toc-${heading.tagName.toLowerCase()}" href="#${id}">${heading.textContent}</a>`;
+        }).join('');
+      } else if (toc) {
+        toc.innerHTML = '<span class="muted">这篇文章没有小节目录</span>';
+      }
+      document.querySelectorAll('.article-content pre').forEach((block) => {
+        if (block.querySelector('.copy-code')) return;
+        const button = document.createElement('button');
+        button.className = 'copy-code';
+        button.type = 'button';
+        button.textContent = '复制';
+        button.addEventListener('click', async () => {
+          await navigator.clipboard.writeText(block.querySelector('code')?.textContent ?? block.textContent ?? '');
+          button.textContent = '已复制';
+          window.setTimeout(() => { button.textContent = '复制'; }, 1400);
+        }, { signal });
+        block.append(button);
       });
-      block.append(button);
-    });
-    const progress = document.querySelector('#reading-progress-bar');
-    const updateProgress = () => {
-      if (!content || !progress) return;
-      const top = content.getBoundingClientRect().top + window.scrollY;
-      const total = Math.max(1, content.scrollHeight - window.innerHeight);
-      progress.style.width = `${Math.max(0, Math.min(100, ((window.scrollY - top) / total) * 100))}%`;
+      const progress = document.querySelector<HTMLElement>('#reading-progress-bar');
+      const updateProgress = () => {
+        if (!content || !progress) return;
+        const top = content.getBoundingClientRect().top + window.scrollY;
+        const total = Math.max(1, content.scrollHeight - window.innerHeight);
+        progress.style.width = `${Math.max(0, Math.min(100, ((window.scrollY - top) / total) * 100))}%`;
+      };
+      window.addEventListener('scroll', updateProgress, { passive: true, signal });
+      updateProgress();
     };
-    window.addEventListener('scroll', updateProgress, { passive: true });
-    updateProgress();
+    document.addEventListener('astro:page-load', initArticlePage);
+    document.addEventListener('astro:before-swap', () => articleAbort?.abort());
   </script>
 </SiteLayout>

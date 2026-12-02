@@ -180,10 +180,49 @@ const os = require("node:os");
       audit.frames,
       "frames",
     );
+    const networkMocRequests = [];
+    p.on("request", (req) => {
+      const url = req.url();
+      if (url.includes("/live2d/ling-v24/Ling.moc3") || url.includes("/live2d/ling-v24/textures/")) {
+        networkMocRequests.push(url);
+      }
+    });
+    // Soft-navigate from Home into an article and verify Ling persists with zero reload.
+    const framesBeforeNav = (await p.evaluate(() => window.__lingAudit)).frames;
+    await p.locator(".post-card h3 a").first().click();
+    await p.waitForURL(/\/posts\//, { timeout: 15000 });
+    await p.waitForTimeout(400);
+    const framesAfterNav = (await p.evaluate(() => window.__lingAudit)).frames;
+    assert.ok(
+      framesAfterNav > framesBeforeNav,
+      `Live2D should persist across article navigation (${framesBeforeNav} -> ${framesAfterNav})`,
+    );
+    assert.equal(
+      await p.locator(".ling-live2d").getAttribute("data-state"),
+      "ready",
+    );
+    assert.equal(
+      networkMocRequests.length,
+      0,
+      `Unexpected Live2D network requests during soft navigation: ${networkMocRequests.join(", ")}`,
+    );
+    assert.ok(
+      (await p.locator("#toc").innerText()).trim().length > 0 &&
+        !(await p.locator("#toc").innerText()).includes("正在读取"),
+      "Article TOC should initialize after soft navigation",
+    );
+    console.log("soft navigation home -> article persisted Live2D with 0 asset requests");
+    // Hard reload should serve Ling.moc3 and textures from Cache Storage with 0 network requests.
     await p.reload();
     await p.waitForSelector('.ling-live2d[data-state="ready"]', {
       timeout: 60000,
     });
+    assert.equal(
+      networkMocRequests.length,
+      0,
+      `Expected Cache Storage hit on reload, but got network requests: ${networkMocRequests.join(", ")}`,
+    );
+    console.log("hard reload served Ling.moc3 & 8 textures from Cache Storage with 0 network requests");
     assert.equal(
       await p.locator(".ling-live2d").getAttribute("data-preset"),
       "reading",

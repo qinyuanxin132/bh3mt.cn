@@ -1,6 +1,84 @@
 import { lingPresets, lingActions, lingLimits } from "../data/ling-live2d";
 const preferenceKey = "bh3mt:ling-live2d:v1";
+const live2dCacheName = "bh3mt-ling-live2d-v24-2";
 let corePromise: Promise<void> | undefined;
+
+async function cachedBlobUrl(
+  absUrl: string,
+  cache: Cache,
+  createdUrls: string[],
+) {
+  let response = await cache.match(absUrl);
+  if (!response) {
+    const fetched = await fetch(absUrl);
+    if (!fetched.ok)
+      throw new Error(`Live2D asset ${absUrl} failed (${fetched.status})`);
+    try {
+      await cache.put(absUrl, fetched.clone());
+    } catch {
+      /* Storage quota may be restricted; continue with fetched response. */
+    }
+    response = fetched;
+  }
+  const blobUrl = URL.createObjectURL(await response.blob());
+  createdUrls.push(blobUrl);
+  return blobUrl;
+}
+
+async function loadCachedModelSource(base: string) {
+  const modelUrl = `${base}live2d/ling-v24/ling.model3.json?v=v24-2`;
+  const createdUrls: string[] = [];
+  const revoke = () => {
+    while (createdUrls.length) URL.revokeObjectURL(createdUrls.pop()!);
+  };
+  if (typeof caches === "undefined") return { source: modelUrl, revoke };
+  try {
+    const cache = await caches.open(live2dCacheName);
+    void caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter(
+              (key) =>
+                key.startsWith("bh3mt-ling-live2d-") &&
+                key !== live2dCacheName,
+            )
+            .map((key) => caches.delete(key)),
+        ),
+      )
+      .catch(() => {});
+    const resolvedModelUrl = new URL(modelUrl, location.href).href;
+    const configRes = await fetch(resolvedModelUrl);
+    if (!configRes.ok) return { source: modelUrl, revoke };
+    const config = await configRes.json();
+    const refs = config?.FileReferences;
+    if (!refs?.Moc || !Array.isArray(refs.Textures))
+      return { source: modelUrl, revoke };
+    const resolveAsset = (rel: string) => new URL(rel, resolvedModelUrl).href;
+    const [mocUrl, ...textureUrls] = await Promise.all([
+      cachedBlobUrl(resolveAsset(refs.Moc), cache, createdUrls),
+      ...refs.Textures.map((tex: string) =>
+        cachedBlobUrl(resolveAsset(tex), cache, createdUrls),
+      ),
+    ]);
+    return {
+      source: {
+        ...config,
+        url: modelUrl,
+        FileReferences: {
+          ...refs,
+          Moc: mocUrl,
+          Textures: textureUrls,
+        },
+      },
+      revoke,
+    };
+  } catch {
+    revoke();
+    return { source: modelUrl, revoke: () => {} };
+  }
+}
 
 function loadCore(base: string) {
   if ((window as any).Live2DCubismCore) return Promise.resolve();
@@ -98,6 +176,7 @@ export function initLingLive2D() {
   const signal = abort.signal;
   let app: any;
   let model: any;
+  let revokeCachedUrls = () => {};
   let pending: Promise<void> | undefined;
   let open = false;
   let paused = false;
@@ -416,14 +495,18 @@ export function initLingLive2D() {
         sharedTicker: false,
       });
       app.ticker.maxFPS = 30;
-      const loaded = await Live2DModel.from(
-        `${base}live2d/ling-v24/ling.model3.json?v=v24-2`,
-        {
-          autoInteract: false,
-          autoUpdate: false,
-          idleMotionGroup: preset.group,
-        },
-      );
+      const cached = await loadCachedModelSource(base);
+      if (disposed) {
+        cached.revoke();
+        return;
+      }
+      revokeCachedUrls();
+      revokeCachedUrls = cached.revoke;
+      const loaded = await Live2DModel.from(cached.source, {
+        autoInteract: false,
+        autoUpdate: false,
+        idleMotionGroup: preset.group,
+      });
       if (disposed) {
         loaded.destroy();
         return;
@@ -847,6 +930,13 @@ export function initLingLive2D() {
   resize.observe(view);
   window.addEventListener("resize", fit, { signal, passive: true });
   document.addEventListener("visibilitychange", updateRunning, { signal });
+  document.addEventListener(
+    "astro:before-swap",
+    () => {
+      if (showcasing) dialog.close();
+    },
+    { signal },
+  );
   window.addEventListener(
     "pagehide",
     (event) => {
@@ -858,6 +948,8 @@ export function initLingLive2D() {
       app?.destroy(false, { children: true, texture: true, baseTexture: true });
       app = undefined;
       model = undefined;
+      revokeCachedUrls();
+      revokeCachedUrls = () => {};
     },
     { signal },
   );

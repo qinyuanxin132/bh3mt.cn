@@ -15,7 +15,15 @@ import {
 } from "../data/code-lab";
 import { javascript } from "@codemirror/lang-javascript";
 import { languages } from "@codemirror/language-data";
-const root = document.querySelector<HTMLElement>("[data-code-lab]")!;
+
+let labCleanup: (() => void) | undefined;
+
+function initCodeLab() {
+  labCleanup?.();
+  labCleanup = undefined;
+  const root = document.querySelector<HTMLElement>("[data-code-lab]");
+  if (!root || root.dataset.labInit) return;
+  root.dataset.labInit = "true";
 const get = <T extends HTMLElement>(id: string) =>
   document.getElementById(`lab-${id}`) as T;
 const languageSelect = get<HTMLSelectElement>("language");
@@ -298,12 +306,29 @@ get("download").addEventListener("click", () => {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
-window.addEventListener("pagehide", () => {
-  clearTimeout(saveTimer);
+  const onPageHide = () => {
+    clearTimeout(saveTimer);
+    persist();
+    finish();
+  };
+  const onPageShow = (event: PageTransitionEvent) => {
+    if (event.persisted) setStatus("就绪");
+  };
+  window.addEventListener("pagehide", onPageHide);
+  window.addEventListener("pageshow", onPageShow);
   persist();
-  finish();
+  labCleanup = () => {
+    clearTimeout(saveTimer);
+    persist();
+    finish();
+    editor.destroy();
+    window.removeEventListener("pagehide", onPageHide);
+    window.removeEventListener("pageshow", onPageShow);
+  };
+}
+
+document.addEventListener("astro:page-load", initCodeLab);
+document.addEventListener("astro:before-swap", () => {
+  labCleanup?.();
+  labCleanup = undefined;
 });
-window.addEventListener("pageshow", (event) => {
-  if (event.persisted) setStatus("就绪");
-});
-persist();

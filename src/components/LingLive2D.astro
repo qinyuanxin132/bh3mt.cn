@@ -2,6 +2,7 @@
 import { lingPresets, lingActions } from '../data/ling-live2d';
 const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 ---
+<div class="ling-live2d-host" transition:persist="ling-live2d-host" style="display:contents">
 <aside class="ling-live2d" data-base={base} data-model-version="24" aria-label="泠的 Live2D 看板娘">
   <div class="ling-live2d-stage" id="ling-live2d-stage" hidden>
     <div class="ling-live2d-view">
@@ -48,7 +49,9 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
   <div class="ling-showcase-mount"></div>
   <p id="ling-showcase-help">滚轮或 ＋ / − 调整大小 · 点击 100% 复位 · Esc 返回桌面</p>
 </dialog>
+</div>
 <script>
   import { initLingLive2D } from '../scripts/ling-live2d';
   initLingLive2D();
+  document.addEventListener('astro:page-load', initLingLive2D);
 </script>

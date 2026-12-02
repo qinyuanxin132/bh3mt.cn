@@ -266,25 +266,31 @@ const statusLabel: Record<string, string> = {
   </div>
 
   <script>
-    const filterButtons = document.querySelectorAll<HTMLButtonElement>('.skills-filter-btn');
-    const branches = document.querySelectorAll<HTMLElement>('.branch-card');
+    const initSkillsFilter = () => {
+      const page = document.querySelector<HTMLElement>('.skills-page');
+      if (!page || page.dataset.skillsInit) return;
+      page.dataset.skillsInit = 'true';
+      const filterButtons = page.querySelectorAll<HTMLButtonElement>('.skills-filter-btn');
+      const branches = page.querySelectorAll<HTMLElement>('.branch-card');
 
-    filterButtons.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const filter = btn.dataset.filter ?? 'all';
-        filterButtons.forEach((b) => b.classList.toggle('is-active', b === btn));
+      filterButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const filter = btn.dataset.filter ?? 'all';
+          filterButtons.forEach((b) => b.classList.toggle('is-active', b === btn));
 
-        branches.forEach((branch) => {
-          const nodes = branch.querySelectorAll<HTMLElement>('.skill-node');
-          let visibleCount = 0;
-          nodes.forEach((node) => {
-            const matched = filter === 'all' || node.dataset.status === filter;
-            node.hidden = !matched;
-            if (matched) visibleCount += 1;
+          branches.forEach((branch) => {
+            const nodes = branch.querySelectorAll<HTMLElement>('.skill-node');
+            let visibleCount = 0;
+            nodes.forEach((node) => {
+              const matched = filter === 'all' || node.dataset.status === filter;
+              node.hidden = !matched;
+              if (matched) visibleCount += 1;
+            });
+            branch.hidden = visibleCount === 0;
           });
-          branch.hidden = visibleCount === 0;
         });
       });
-    });
+    };
+    document.addEventListener('astro:page-load', initSkillsFilter);
   </script>
 </SiteLayout>

@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
 import LingLive2D from '../components/LingLive2D.astro';
 interface Props { title?: string; description?: string; }
 const { title = 'BH3MT 无风 · 月下手记', description = '与泠一起，记录逆向、CTF、Linux 与编程学习。' } = Astro.props;
@@ -16,6 +17,7 @@ const links = [{href:base, label:'手记', en:'NOTES'}, {href:`${base}categories
     <link rel="icon" type="image/webp" href={`${base}images/ling/ling-reading.webp`} />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
+    <ClientRouter />
   </head>
   <body>
     <a class="skip-link" href="#main-content">跳到正文</a>
@@ -43,21 +45,41 @@ const links = [{href:base, label:'手记', en:'NOTES'}, {href:`${base}categories
     </footer>
     <LingLive2D />
     <button class="back-top" type="button" aria-label="回到页面顶部" hidden>↑<small>TOP</small></button>
-    <script define:vars={{ base }}>
-      document.querySelectorAll('img[src^="/upload/"]').forEach((image) => {
-        image.setAttribute('src', `${base}${image.getAttribute('src').slice(1)}`);
-      });
-      const header = document.querySelector('.site-header');
-      const updateHeaderHeight = () => {
-        if (header) document.documentElement.style.setProperty('--header-height', `${header.getBoundingClientRect().height}px`);
-      };
-      if (header) new ResizeObserver(updateHeaderHeight).observe(header);
-      updateHeaderHeight();
-      const topButton = document.querySelector('.back-top');
-      const updateTop = () => { if (topButton) topButton.hidden = window.scrollY < 600; };
-      window.addEventListener('scroll', updateTop, { passive: true });
-      topButton?.addEventListener('click', () => window.scrollTo({top:0, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'}));
-      updateTop();
+    <script is:inline define:vars={{ base }}>
+      (() => {
+        if (window.__bh3mtLayoutBound) return;
+        window.__bh3mtLayoutBound = true;
+        let cleanup = () => {};
+        const setup = () => {
+          cleanup();
+          const abort = new AbortController();
+          const { signal } = abort;
+          document.querySelectorAll('img[src^="/upload/"]').forEach((image) => {
+            image.setAttribute('src', `${base}${image.getAttribute('src').slice(1)}`);
+          });
+          const header = document.querySelector('.site-header');
+          const updateHeaderHeight = () => {
+            if (header) document.documentElement.style.setProperty('--header-height', `${header.getBoundingClientRect().height}px`);
+          };
+          let observer;
+          if (header) {
+            observer = new ResizeObserver(updateHeaderHeight);
+            observer.observe(header);
+          }
+          updateHeaderHeight();
+          const topButton = document.querySelector('.back-top');
+          const updateTop = () => { if (topButton) topButton.hidden = window.scrollY < 600; };
+          window.addEventListener('scroll', updateTop, { passive: true, signal });
+          topButton?.addEventListener('click', () => window.scrollTo({top:0, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'}), { signal });
+          updateTop();
+          cleanup = () => {
+            abort.abort();
+            observer?.disconnect();
+          };
+        };
+        document.addEventListener('astro:page-load', setup);
+        document.addEventListener('astro:before-swap', () => cleanup());
+      })();
     </script>
   </body>
 </html>

@@ -111,47 +111,56 @@ const heatmapWeeks = Array.from({ length: 53 }, (_, week) => heatmapDays.slice(w
     </div>
   </div>
   <script>
-    const input = document.querySelector('#post-search');
-    const cards = [...document.querySelectorAll('[data-search]')];
-    const empty = document.querySelector('#empty-state');
-    const status = document.querySelector('#search-status');
-    const results = [...document.querySelectorAll('.search-result')];
-    const resultPanel = document.querySelector('#search-results');
-    const noResult = document.querySelector('#search-no-result');
-    const filter = () => {
-      const query = input?.value.trim().toLowerCase() ?? '';
-      let visible = 0;
-      cards.forEach((card) => {
-        const haystack = `${card.dataset.search ?? ''} ${card.textContent ?? ''}`.toLowerCase();
-        const match = !query || haystack.includes(query);
-        card.hidden = !match;
-        if (match) visible++;
-      });
-      let visibleResults = 0;
-      results.forEach((result) => {
-        const match = !query || (result.dataset.resultSearch ?? '').includes(query);
-        result.hidden = !match;
-        if (match) visibleResults++;
-      });
-      if (empty) empty.hidden = visible !== 0;
-      if (status) status.textContent = query ? `${visible} 个结果` : `${cards.length} 篇`;
-      if (resultPanel) resultPanel.classList.toggle('is-open', Boolean(query));
-      if (noResult) noResult.hidden = visibleResults !== 0;
+    let searchAbort: AbortController | undefined;
+    const initHomeSearch = () => {
+      searchAbort?.abort();
+      const input = document.querySelector<HTMLInputElement>('#post-search');
+      if (!input) return;
+      searchAbort = new AbortController();
+      const { signal } = searchAbort;
+      const cards = [...document.querySelectorAll<HTMLElement>('[data-search]')];
+      const empty = document.querySelector<HTMLElement>('#empty-state');
+      const status = document.querySelector<HTMLElement>('#search-status');
+      const results = [...document.querySelectorAll<HTMLElement>('.search-result')];
+      const resultPanel = document.querySelector<HTMLElement>('#search-results');
+      const noResult = document.querySelector<HTMLElement>('#search-no-result');
+      const filter = () => {
+        const query = input.value.trim().toLowerCase();
+        let visible = 0;
+        cards.forEach((card) => {
+          const haystack = `${card.dataset.search ?? ''} ${card.textContent ?? ''}`.toLowerCase();
+          const match = !query || haystack.includes(query);
+          card.hidden = !match;
+          if (match) visible++;
+        });
+        let visibleResults = 0;
+        results.forEach((result) => {
+          const match = !query || (result.dataset.resultSearch ?? '').includes(query);
+          result.hidden = !match;
+          if (match) visibleResults++;
+        });
+        if (empty) empty.hidden = visible !== 0;
+        if (status) status.textContent = query ? `${visible} 个结果` : `${cards.length} 篇`;
+        if (resultPanel) resultPanel.classList.toggle('is-open', Boolean(query));
+        if (noResult) noResult.hidden = visibleResults !== 0;
+      };
+      const closeResults = () => resultPanel?.classList.remove('is-open');
+      input.addEventListener('input', filter, { signal });
+      input.addEventListener('search', filter, { signal });
+      input.addEventListener('focus', () => { if (input.value.trim()) resultPanel?.classList.add('is-open'); }, { signal });
+      input.addEventListener('blur', () => window.setTimeout(closeResults, 120), { signal });
+      document.addEventListener('pointerdown', (event) => {
+        if (!(event.target as Element | null)?.closest('.header-search')) closeResults();
+      }, { signal });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') { closeResults(); input.blur(); }
+        if (event.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName ?? '') && !(document.activeElement as HTMLElement | null)?.isContentEditable) {
+          event.preventDefault();
+          input.focus();
+        }
+      }, { signal });
     };
-    const closeResults = () => resultPanel?.classList.remove('is-open');
-    input?.addEventListener('input', filter);
-    input?.addEventListener('search', filter);
-    input?.addEventListener('focus', () => { if (input.value.trim()) resultPanel?.classList.add('is-open'); });
-    input?.addEventListener('blur', () => window.setTimeout(closeResults, 120));
-    document.addEventListener('pointerdown', (event) => {
-      if (!event.target.closest('.header-search')) closeResults();
-    });
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') { closeResults(); input?.blur(); }
-      if (event.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName ?? '') && !document.activeElement?.isContentEditable) {
-        event.preventDefault();
-        input?.focus();
-      }
-    });
+    document.addEventListener('astro:page-load', initHomeSearch);
+    document.addEventListener('astro:before-swap', () => searchAbort?.abort());
   </script>
 </SiteLayout>

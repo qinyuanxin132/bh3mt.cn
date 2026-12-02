@@ -641,7 +641,14 @@ function initCompress(): void {
   });
 }
 
-initTabs();
-initCodec();
-initConvert();
-initCompress();
+function initToolbox() {
+  const page = document.querySelector<HTMLElement>('.toolbox-page');
+  if (!page || page.dataset.toolsInit) return;
+  page.dataset.toolsInit = 'true';
+  initTabs();
+  initCodec();
+  initConvert();
+  initCompress();
+}
+
+document.addEventListener('astro:page-load', initToolbox);
