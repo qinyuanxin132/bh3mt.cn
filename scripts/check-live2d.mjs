@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile, stat } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { resolve, sep } from "node:path";
-const root = resolve("public/live2d/ling-v16");
+const root = resolve("public/live2d/ling-v24");
 const config = JSON.parse(await readFile(`${root}/ling.model3.json`, "utf8"));
 assert.equal(config.Version, 3);
 const refs = config.FileReferences;
@@ -17,14 +17,14 @@ const paths = [
     .map((x) => x.File),
 ];
 const source = JSON.parse(await readFile(`${root}/SOURCE.json`, "utf8"));
-assert.equal(source.version, 16);
+assert.equal(source.version, 24);
 for (const [file, hash] of Object.entries(source.originalSHA256)) {
   assert.equal(
     createHash("sha256")
       .update(await readFile(resolve(root, file)))
       .digest("hex"),
     hash,
-    `${file}: original v16 resource changed`,
+    `${file}: original v24 resource changed`,
   );
 }
 const { lingPresets, lingLimits, lingActions } =

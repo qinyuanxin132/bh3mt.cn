@@ -45,7 +45,7 @@ const os = require("node:os");
     });
     assert.equal(
       await p.locator(".ling-live2d").getAttribute("data-model-version"),
-      "16",
+      "24",
     );
     const settings = p.locator(".ling-live2d-settings");
     await settings.locator("summary").click();
@@ -121,7 +121,7 @@ const os = require("node:os");
       await p.locator('[data-ling-action="zoom-in"]').click();
     await p.waitForTimeout(400);
     await p.screenshot({
-      path: path.join(os.tmpdir(), "ling-v16-showcase.png"),
+      path: path.join(os.tmpdir(), "ling-v24-showcase.png"),
     });
     await p.keyboard.press("Escape");
     await p.waitForTimeout(100);
@@ -213,7 +213,7 @@ const os = require("node:os");
     await mobile.locator(".ling-live2d-preset").selectOption("greet");
     await mobile.waitForTimeout(1000);
     await mobile.screenshot({
-      path: path.join(os.tmpdir(), "ling-v16-mobile.png"),
+      path: path.join(os.tmpdir(), "ling-v24-mobile.png"),
     });
     await mobile.locator(".ling-showcase-close").click();
     await mobile.waitForTimeout(100);
@@ -227,7 +227,7 @@ const os = require("node:os");
     assert.deepEqual(errors, []);
     assert.deepEqual(bad, []);
     console.log(
-      "PASS: v16, presets, actions, gentle rendered parameters, pause, face showcase, persistence and mobile; no page errors or missing assets",
+      "PASS: v24, presets, actions, gentle rendered parameters, pause, face showcase, persistence and mobile; no page errors or missing assets",
     );
   } finally {
     await b.close();

@@ -22,7 +22,7 @@ export const lingActions = [
 // Final rendered parameter limits, applied after expressions, gaze and physics.
 // [minimum, maximum, maximum change per second]; eyelid closures remain responsive.
 export const lingLimits: Record<string, readonly [number, number, number]> = {
-  ParamAngleX: [-8, 8, 12],
+  ParamAngleX: [-12, 12, 14],
   ParamAngleY: [-4, 4, 8],
   ParamAngleZ: [-3, 3, 6],
   ParamEyeBallX: [-0.5, 0.5, 1.2],
@@ -37,6 +37,16 @@ export const lingLimits: Record<string, readonly [number, number, number]> = {
   ParamWristRX: [-0.25, 0.25, 0.3],
   ParamWristRY: [-0.18, 0.68, 0.45],
   ParamWristRZ: [-0.28, 0.28, 0.4],
+  ParamTurnL: [-0.35, 0.35, 0.5],
+  ParamTurnR: [-0.35, 0.35, 0.5],
+  ParamHipL: [-0.22, 0.22, 0.35],
+  ParamHipR: [-0.22, 0.22, 0.35],
+  ParamKneeL: [-0.15, 0.25, 0.4],
+  ParamKneeR: [-0.15, 0.25, 0.4],
+  ParamAnkleL: [-0.2, 0.2, 0.4],
+  ParamAnkleR: [-0.2, 0.2, 0.4],
+  ParamWaistSwing: [-0.45, 0.45, 1.4],
+  ParamHemSwing: [-0.45, 0.45, 1.4],
   ParamFoxEarPoseL: [-0.3, 0.3, 0.8],
   ParamFoxEarPoseR: [-0.3, 0.3, 0.8],
   ParamFoxEarTipL: [-0.25, 0.25, 1],

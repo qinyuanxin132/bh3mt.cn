@@ -417,7 +417,7 @@ export function initLingLive2D() {
       });
       app.ticker.maxFPS = 30;
       const loaded = await Live2DModel.from(
-        `${base}live2d/ling-v16/ling.model3.json?v=idle2`,
+        `${base}live2d/ling-v24/ling.model3.json?v=v24`,
         {
           autoInteract: false,
           autoUpdate: false,
@@ -476,60 +476,7 @@ export function initLingLive2D() {
           lastParameters.set(id, value);
         }
       });
-      // v16 has no leg parameters: add a tiny hip-anchored web-only sway.
-      // Restore untouched Core vertices before each update to prevent accumulation.
-      const drawables = core._model.drawables;
-      const legChains = [
-        ["ArtMeshLegwearL", "ArtMeshFootwearL", "ArtMeshBottomwearL"],
-        [
-          "ArtMeshLegwearR",
-          "ArtMeshFootwearR",
-          "ArtMeshBottomwearR",
-          "ArtMeshTopwearR3",
-        ],
-      ].map((ids, side) => {
-        const meshes = ids.map((id) => {
-          const index = drawables.ids.indexOf(id);
-          return {
-            index,
-            original: new Float32Array(drawables.vertexPositions[index]),
-          };
-        });
-        return { meshes, side };
-      });
-      let legTime = 0;
-      let legStrength = 0.7;
-      const updateModel = model.internalModel.update.bind(model.internalModel);
-      model.internalModel.update = (dt: number, now: number) => {
-        for (const chain of legChains)
-          for (const mesh of chain.meshes)
-            drawables.vertexPositions[mesh.index].set(mesh.original);
-        updateModel(dt, now);
-        legTime += frameDelta;
-        const targetStrength =
-          preset.id === "rest" ? 0.45 : preset.id === "display" ? 1 : 0.7;
-        legStrength +=
-          (targetStrength - legStrength) * Math.min(1, frameDelta * 2);
-        for (const { meshes, side } of legChains) {
-          const leg = drawables.vertexPositions[meshes[0].index];
-          let hipY = -Infinity;
-          for (let i = 1; i < leg.length; i += 2) hipY = Math.max(hipY, leg[i]);
-          const sway =
-            Math.sin((legTime * Math.PI) / 6 + side * Math.PI) *
-            0.018 *
-            legStrength;
-          for (const mesh of meshes) {
-            const vertices = drawables.vertexPositions[mesh.index];
-            mesh.original.set(vertices);
-            for (let i = 0; i < vertices.length; i += 2) {
-              const distance = Math.max(0, hipY - vertices[i + 1]);
-              vertices[i] += distance * sway;
-            }
-            // Cubism vertex-position-changed bit: upload the modified mesh this frame.
-            drawables.dynamicFlags[mesh.index] |= 0x20;
-          }
-        }
-      };
+      // v24 natively drives legs (ParamHip/Knee/Ankle), forearms (ParamTurn), and waist ribbons.
       app.ticker.add(
         () => {
           model.internalModel.focusController.focus(
