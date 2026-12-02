@@ -95,6 +95,22 @@
   - 模块 E「花指令识别与去花」：`[~]` → `[x]`
 - **实用技巧沉淀**：IDA 开启操作码字节数显示、`Shift+E` 一键导出数组、自动化去花永远用整块多字节特征并先 `count()` 防误杀、GCC 魔数 `0xCCCCCCCCCCCCCCCD` 识别为 `i % 5`。
 
+---
+
+## 2026-11-29 ~ 2026-12-02｜壳原理、魔改 UPX 修复与动态找 OEP 手脱壳专题 S-RANK 毕业，累计点亮 13 颗 `[x]`！
+
+- 在本地实战靶场 `packer-lab` 完整打穿 4 个教学带练关 + 零提示补考大考，并同步沉淀博客笔记 [UPX壳及魔改壳 0--> 0.1](../../src/content/posts/easy-upx-0-1.md)：
+  - **Level 1**（标准 UPX 解剖）：对比 `readelf -S / -l` 吃透 Linux ELF 加壳特征（节表清空、极简 `PT_LOAD`、首个 `LOAD` 为 `RW` 且 `MemSiz >> FileSiz`），`upx -d` 脱壳解出 `flag{upx_layer_1_unpacked}`。
+  - **Level 2**（魔改 UPX 修复）：掌握不依赖对照样本的 3 处 `UPX!` 结构偏移定位法（`EOF - 0x24`、往前跳过 `00` 的前 4 字节、以及 `readelf -l` 最后一个 `NOTE` 末尾 `+4`），Python 原位修回并脱壳解出 `flag{f1x_upx_m4g1c_b4ck_2026}`。
+  - **Level 3**（`upx -d` 彻底失效 → `pwndbg` 动态找 OEP / Dump）：吃透 UPX 5.x Linux 运行时 `catch syscall munmap` 自毁跳板（`pop rdx; pop rax; notrack jmp *rax`）+ `vmmap` 识别 `/memfd:upx` 圈出 `BASE ~ END` Dump 给 IDA + `BASE + 0x18` 读 `e_entry` 配合硬件断点 `hb` 断在 OEP（避开只读共享页 `b` 报错与 `$rebase()` 失效），解出 `flag{dyn4m1c_0ep_f0und_1n_gdb}`。
+  - **Level 4**（脱离 UPX 的自定义加密壳）：掌握通用 `b mprotect` / `catch syscall mprotect`（盯 `RDX = 5/7` 与 `vmmap $rdi` 识别匿名页）→ `dump binary memory` → IDA Binary 64-bit `C/P/F5` 通杀流程，解出 `flag{cust0m_p4ck3r_mpr0t3ct_2026}`。
+  - **Final Exam V2（零提示补考）**：10 分钟内完全独立零提示打穿「3 处不同魔数篡改 UPX + `ptrace` 反调试 + `mmap`/`mprotect` 自定义加密壳 + `ROR2/XOR` 校验」双层综合题——直接 `r` 探出 `Debugger detected!` → `catch syscall ptrace` + `set $rax = 0` → `catch syscall mprotect` + `vmmap $rdi` 验明 `[anon_...]` → Dump 进 IDA `C/P/F5` 一穿到底解出 `flag{r3t4k3_p4ck3r_s_r4nk_2026!}`，S-RANK 毕业！
+- **能力树跃迁（11 颗 → 13 颗 `[x]`）**：
+  - 模块 E「标准 UPX 查壳与脱壳（`upx -d`）」：`[~]` → `[x]`
+  - 模块 E「魔改 UPX 修复与动态找 OEP 手动脱壳」：`[ ]` → `[x]`
+- **核心避坑沉淀**：内存 Dump 的 `.bin` 仅用于 IDA 静态分析不可直接运行；`/memfd:upx` 只读共享页必须用 `hb` 且不可用 `$rebase()`；分清 `munmap`（UPX 外层）/ `ptrace`（反调试）/ `mprotect`（自制壳内层）分工，配合 `vmmap $rdi` 1 秒区分系统库杂音与匿名 shellcode。
+
+
 
 
 

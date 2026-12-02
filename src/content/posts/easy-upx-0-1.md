@@ -763,10 +763,287 @@ print(bytes(a1).decode())
 
 flag{cust0m_p4ck3r_mpr0t3ct_2026}
 
-## 5 
+## 5
 
-    0x7ffff7ff8000     0x7ffff7ff9000 r--p     1000       0 [anon_7ffff7ff8]
-    0x7ffff7ff9000     0x7ffff7ffa000 r-xp     1000       0 /memfd:upx (deleted)
-    0x7ffff7ffa000     0x7ffff7ffb000 r--p     1000       0 [anon_7ffff7ffa]
-    0x7ffff7ffb000     0x7ffff7ffd000 rw-p     2000       0 [anon_7ffff7ffb]    
-dump binary memory level3_dump.bin 0x7ffff7ff8000 0x7ffff7ffd000
+`gdb ./final_exam`
+
+先尝试使用`b mprotect`
+
+`r`
+
+```gdb
+pwndbg> b mprotect
+❌️ Function "mprotect" not defined.
+```
+
+我们换用`catch syscall mprotect`
+
+![alt text](../attachments/upload/image-1-d897ba52.png)
+
+在rax为0x5或0x7的时候停下
+
+```ai
+教给你一个 100% 盲打通用、1 秒分辨真假 mprotect 的绝招——敲一句：
+
+gdb
+vmmap $rdi
+如果 $rdi 后面带着系统文件路径（比如 /usr/lib/ld-linux-x86-64.so.2 或 libc.so.6）→ 系统库加载杂音，直接 c 跳过！
+如果 $rdi 后面是 空白的匿名内存（没有任何文件路径），而且权限刚从 rw-p 切到 r-xp（RDX = 5）→ 100% 是自制壳自己 mmap 出来的明文代码，立刻 Dump！
+```
+
+```gdb
+pwndbg> p $rdx
+$16 = 0x1
+pwndbg> c
+Continuing.
+Debugger detected! Access denied.
+[Inferior 1 (process 180991) exited with code 01]
+```
+
+装上反调试了，加上`catch syscall ptrace`，这样就会直接停住了
+
+直接只用`catch syscall ptrace`，两次`c`就到反调试这了
+
+![alt text](../attachments/upload/image-2-8ed0bf22.png)
+
+绕过反调试
+
+`set $rax = 0`
+
+挂`catch syscall mprotect`
+
+又走了一次c后让输入密文了，随便输入后停住后检查
+
+```gdb
+pwndbg> p $rdx
+$1 = 0x5
+pwndbg> p/x $rdi
+$2 = 0x7ffff7ffd000
+pwndbg> p/x $rsi
+$3 = 0x1000
+pwndbg> p/x $rdx
+$4 = 0x5
+pwndbg> x/10i $rdi
+   0x7ffff7ffd000:	mov    BYTE PTR [rsp-0x38],0x47
+   0x7ffff7ffd005:	mov    BYTE PTR [rsp-0x37],0xe6
+   0x7ffff7ffd00a:	mov    BYTE PTR [rsp-0x36],0x83
+   0x7ffff7ffd00f:	mov    BYTE PTR [rsp-0x35],0xe1
+   0x7ffff7ffd014:	mov    BYTE PTR [rsp-0x34],0x84
+   0x7ffff7ffd019:	mov    BYTE PTR [rsp-0x33],0x6
+   0x7ffff7ffd01e:	mov    BYTE PTR [rsp-0x32],0x6c
+   0x7ffff7ffd023:	mov    BYTE PTR [rsp-0x31],0xe8
+   0x7ffff7ffd028:	mov    BYTE PTR [rsp-0x30],0x7
+   0x7ffff7ffd02d:	mov    BYTE PTR [rsp-0x2f],0x1e
+```
+
+```gdb
+pwndbg> vmmap $rdi
+LEGEND: STACK | HEAP | CODE | DATA | WX | RODATA
+               Start                End Perm     Size  Offset File (set vmmap-prefer-relpaths on)
+      0x7ffff7ffa000     0x7ffff7ffc000 r--p     2000       0 [anon_7ffff7ffa]
+►     0x7ffff7ffc000     0x7ffff7ffe000 rw-p     2000       0 [anon_7ffff7ffc] +0x1000
+      0x7ffff7ffe000     0x7ffff7fff000 r--p     1000       0 .gemini/antigravity/scratch/packer-lab/final_exam
+```
+
+保存
+
+`dump binary memory aaa.bin $rdi ($rdi + $rsi)`
+
+IDA 按 C → P → F5
+
+```c++
+__int64 __fastcall sub_0(__int64 a1)
+{
+  __int64 v1; // rax
+  __int64 v3; // rdx
+  char v4; // si
+  _BYTE v5[56]; // [rsp+0h] [rbp-38h]
+
+  v5[0] = 71;
+  v5[1] = -26;
+  v5[2] = -125;
+  v5[3] = -31;
+  v5[4] = -124;
+  v5[5] = 6;
+  v5[6] = 108;
+  v5[7] = -24;
+  v5[8] = 7;
+  v5[9] = 30;
+  v5[10] = 36;
+  v5[11] = -31;
+  v5[12] = 44;
+  v5[13] = -125;
+  v5[14] = 7;
+  v5[15] = -118;
+  v5[16] = 100;
+  v5[17] = 45;
+  v5[18] = 103;
+  v5[19] = -27;
+  v5[20] = -97;
+  v5[21] = -24;
+  v5[22] = 99;
+  v5[23] = 8;
+  v5[24] = -61;
+  v5[25] = -120;
+  v5[26] = 30;
+  v5[27] = 69;
+  v5[28] = -59;
+  v5[29] = 108;
+  v5[30] = -31;
+  v5[31] = -65;
+  v5[32] = -120;
+  v1 = 0;
+  while ( *(_BYTE *)(a1 + v1) != 0 )
+  {
+    if ( ++v1 == 65 )
+      return 0;
+  }
+  if ( (_DWORD)v1 == 33 )
+  {
+    v3 = 0;
+    v4 = 92;
+    while ( v5[(int)v3] == 3 * (_BYTE)v3 + __builtin_rotateright8(*(_BYTE *)(a1 + v3) ^ v4, 3) )
+    {
+      v4 += 23;
+      ++v3;
+      if ( v4 == 83 )
+        return 1;
+    }
+  }
+  return 0;
+}
+```
+
+## 6.补考
+
+这次有经验了，我们直接先r一遍看看有没有反调试
+
+```gdb
+pwndbg> r
+Starting program: /home/qinyuanxin132/.gemini/antigravity/scratch/packer-lab/final_exam_v2 
+Downloading separate debug info for system-supplied DSO at 0x7ffff7ff6000
+Debugger detected!                                                                  
+[Inferior 1 (process 203535) exited with code 01]
+```
+
+有反调试我们就挂上`catch syscall ptrace`
+
+`c`了一次就到了
+
+![alt text](../attachments/upload/image-3-496a1165.png)
+
+绕过反调试`set $rax = 0`
+
+挂上`catch syscall mprotect`
+
+进入程序了
+
+```gdb
+pwndbg> c
+Continuing.
+=== PACKER LAB FINAL EXAM V2 ===
+Zero hints. Clean solo run!
+Input flag: asdasd
+```
+
+检查特征
+
+`p/x $rdi`
+
+`p/x $rsi`
+
+`p/x $rdx`
+
+`x/10i $rdi`
+
+`vmmap $rdi`
+
+基本是了：
+
+```gdb
+      0x7ffff7ffa000     0x7ffff7ffc000 r--p     2000       0 [anon_7ffff7ffa]
+►     0x7ffff7ffc000     0x7ffff7ffe000 rw-p     2000       0 [anon_7ffff7ffc] +0x1000
+```
+
+存盘
+
+`dump binary memory /home/qinyuanxin132/.gemini/antigravity/scratch/packer-lab/aaabbbccc $rdi ($rdi + $rsi)`
+
+IDA打开
+
+c p f5
+
+```c++
+__int64 __fastcall sub_0(__int64 a1)
+{
+  __int64 v1; // rax
+  __int64 v3; // rdx
+  _BYTE v4[40]; // [rsp+0h] [rbp-28h]
+
+  v4[0] = -12;
+  v4[1] = 49;
+  v4[2] = -73;
+  v4[3] = -16;
+  v4[4] = -114;
+  v4[5] = -113;
+  v4[6] = 57;
+  v4[7] = -120;
+  v4[8] = 122;
+  v4[9] = 75;
+  v4[10] = 52;
+  v4[11] = -56;
+  v4[12] = 70;
+  v4[13] = 48;
+  v4[14] = 7;
+  v4[15] = -64;
+  v4[16] = -115;
+  v4[17] = -100;
+  v4[18] = 3;
+  v4[19] = -39;
+  v4[20] = -99;
+  v4[21] = -101;
+  v4[22] = -59;
+  v4[23] = 21;
+  v4[24] = -107;
+  v4[25] = 90;
+  v4[26] = 64;
+  v4[27] = 0x80;
+  v4[28] = -62;
+  v4[29] = -100;
+  v4[30] = 0x80;
+  v4[31] = 107;
+  v1 = 0;
+  while ( *(_BYTE *)(a1 + v1) != 0 )
+  {
+    if ( ++v1 == 65 )
+      return 0;
+  }
+  if ( (_DWORD)v1 == 32 )
+  {
+    v3 = 0;
+    while ( (__builtin_rotateright8(*(_BYTE *)(a1 + v3) + 5 * v3, 2) ^ 0x6D) == v4[(int)v3] )
+    {
+      if ( ++v3 == 32 )
+        return 1;
+    }
+  }
+  return 0;
+}
+```
+
+python脚本
+
+```python
+v4 = [
+    -12, 49, -73, -16, -114, -113, 57, -120,
+    122, 75, 52, -56, 70, 48, 7, -64,
+    -115, -100, 3, -39, -99, -101, -59, 21,
+    -107, 90, 64, 0x80, -62, -100, 0x80, 107
+]
+a1 = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+for v3 in range(0,32,1):
+    a1[v3] =((((((v4[v3]&0xff) ^ 0x6D)&0xff) << 2)&0xff | ((((v4[v3]&0xff) ^ 0x6D)&0xff) >> 6)&0xff) - 5 * v3)&0xff
+print(bytes(a1).decode())
+```
+
+flag{r3t4k3_p4ck3r_s_r4nk_2026!}
