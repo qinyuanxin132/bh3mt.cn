@@ -417,7 +417,7 @@ export function initLingLive2D() {
       });
       app.ticker.maxFPS = 30;
       const loaded = await Live2DModel.from(
-        `${base}live2d/ling-v24/ling.model3.json?v=v24`,
+        `${base}live2d/ling-v24/ling.model3.json?v=v24-2`,
         {
           autoInteract: false,
           autoUpdate: false,

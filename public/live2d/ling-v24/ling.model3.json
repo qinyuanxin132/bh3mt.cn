@@ -35,210 +35,210 @@
     "Motions": {
       "IdleSoft": [
         {
-          "Name": "轻柔陪伴 · 1",
+          "Name": "轻柔摇晃 · 1",
           "File": "motions/web-idle-soft-0.motion3.json",
-          "FadeInTime": 1.2,
-          "FadeOutTime": 1.2
+          "FadeInTime": 1.1,
+          "FadeOutTime": 1.1
         },
         {
-          "Name": "轻柔陪伴 · 2",
+          "Name": "轻柔摇晃 · 2",
           "File": "motions/web-idle-soft-1.motion3.json",
-          "FadeInTime": 1.2,
-          "FadeOutTime": 1.2
+          "FadeInTime": 1.1,
+          "FadeOutTime": 1.1
         },
         {
-          "Name": "轻柔陪伴 · 3",
+          "Name": "轻柔摇晃 · 3",
           "File": "motions/web-idle-soft-2.motion3.json",
-          "FadeInTime": 1.2,
-          "FadeOutTime": 1.2
+          "FadeInTime": 1.1,
+          "FadeOutTime": 1.1
         }
       ],
       "IdleReading": [
         {
-          "Name": "安静阅读 · 1",
+          "Name": "安静伴读 · 1",
           "File": "motions/web-idle-reading-0.motion3.json",
-          "FadeInTime": 1.2,
-          "FadeOutTime": 1.2
+          "FadeInTime": 1.1,
+          "FadeOutTime": 1.1
         },
         {
-          "Name": "安静阅读 · 2",
+          "Name": "安静伴读 · 2",
           "File": "motions/web-idle-reading-1.motion3.json",
-          "FadeInTime": 1.2,
-          "FadeOutTime": 1.2
+          "FadeInTime": 1.1,
+          "FadeOutTime": 1.1
         },
         {
-          "Name": "安静阅读 · 3",
+          "Name": "安静伴读 · 3",
           "File": "motions/web-idle-reading-2.motion3.json",
-          "FadeInTime": 1.2,
-          "FadeOutTime": 1.2
+          "FadeInTime": 1.1,
+          "FadeOutTime": 1.1
         }
       ],
       "IdleFocus": [
         {
-          "Name": "专注写码 · 1",
+          "Name": "专注沉思 · 1",
           "File": "motions/web-idle-focus-0.motion3.json",
-          "FadeInTime": 1.2,
-          "FadeOutTime": 1.2
+          "FadeInTime": 1.1,
+          "FadeOutTime": 1.1
         },
         {
-          "Name": "专注写码 · 2",
+          "Name": "专注沉思 · 2",
           "File": "motions/web-idle-focus-1.motion3.json",
-          "FadeInTime": 1.2,
-          "FadeOutTime": 1.2
+          "FadeInTime": 1.1,
+          "FadeOutTime": 1.1
         },
         {
-          "Name": "专注写码 · 3",
+          "Name": "专注沉思 · 3",
           "File": "motions/web-idle-focus-2.motion3.json",
-          "FadeInTime": 1.2,
-          "FadeOutTime": 1.2
+          "FadeInTime": 1.1,
+          "FadeOutTime": 1.1
         }
       ],
       "IdleRest": [
         {
-          "Name": "放松小憩 · 1",
+          "Name": "慵懒小憩 · 1",
           "File": "motions/web-idle-rest-0.motion3.json",
-          "FadeInTime": 1.2,
-          "FadeOutTime": 1.2
+          "FadeInTime": 1.1,
+          "FadeOutTime": 1.1
         },
         {
-          "Name": "放松小憩 · 2",
+          "Name": "慵懒小憩 · 2",
           "File": "motions/web-idle-rest-1.motion3.json",
-          "FadeInTime": 1.2,
-          "FadeOutTime": 1.2
+          "FadeInTime": 1.1,
+          "FadeOutTime": 1.1
         },
         {
-          "Name": "放松小憩 · 3",
+          "Name": "慵懒小憩 · 3",
           "File": "motions/web-idle-rest-2.motion3.json",
-          "FadeInTime": 1.2,
-          "FadeOutTime": 1.2
+          "FadeInTime": 1.1,
+          "FadeOutTime": 1.1
         }
       ],
       "IdleGreet": [
         {
-          "Name": "轻轻招呼 · 1",
+          "Name": "轻快守候 · 1",
           "File": "motions/web-idle-greet-0.motion3.json",
-          "FadeInTime": 1.2,
-          "FadeOutTime": 1.2
+          "FadeInTime": 1.1,
+          "FadeOutTime": 1.1
         },
         {
-          "Name": "轻轻招呼 · 2",
+          "Name": "轻快守候 · 2",
           "File": "motions/web-idle-greet-1.motion3.json",
-          "FadeInTime": 1.2,
-          "FadeOutTime": 1.2
+          "FadeInTime": 1.1,
+          "FadeOutTime": 1.1
         },
         {
-          "Name": "轻轻招呼 · 3",
+          "Name": "轻快守候 · 3",
           "File": "motions/web-idle-greet-2.motion3.json",
-          "FadeInTime": 1.2,
-          "FadeOutTime": 1.2
+          "FadeInTime": 1.1,
+          "FadeOutTime": 1.1
         }
       ],
       "IdleDisplay": [
         {
-          "Name": "橱窗展示 · 1",
+          "Name": "全身展示 · 1",
           "File": "motions/web-idle-display-0.motion3.json",
-          "FadeInTime": 1.2,
-          "FadeOutTime": 1.2
+          "FadeInTime": 1.1,
+          "FadeOutTime": 1.1
         },
         {
-          "Name": "橱窗展示 · 2",
+          "Name": "全身展示 · 2",
           "File": "motions/web-idle-display-1.motion3.json",
-          "FadeInTime": 1.2,
-          "FadeOutTime": 1.2
+          "FadeInTime": 1.1,
+          "FadeOutTime": 1.1
         },
         {
-          "Name": "橱窗展示 · 3",
+          "Name": "全身展示 · 3",
           "File": "motions/web-idle-display-2.motion3.json",
-          "FadeInTime": 1.2,
-          "FadeOutTime": 1.2
+          "FadeInTime": 1.1,
+          "FadeOutTime": 1.1
         }
       ],
       "TapHead": [
         {
-          "Name": "轻轻点头",
+          "Name": "点头微笑",
           "File": "motions/web-nod.motion3.json",
-          "FadeInTime": 1.2,
-          "FadeOutTime": 1.2
+          "FadeInTime": 0.45,
+          "FadeOutTime": 0.55
         }
       ],
       "TapEarLeft": [
         {
           "Name": "向左侧耳",
           "File": "motions/web-listen-left.motion3.json",
-          "FadeInTime": 1.2,
-          "FadeOutTime": 1.2
+          "FadeInTime": 0.45,
+          "FadeOutTime": 0.55
         }
       ],
       "TapEarRight": [
         {
           "Name": "向右侧耳",
           "File": "motions/web-listen-right.motion3.json",
-          "FadeInTime": 1.2,
-          "FadeOutTime": 1.2
+          "FadeInTime": 0.45,
+          "FadeOutTime": 0.55
         }
       ],
       "TapEyeRight": [
         {
           "Name": "左眼单眨",
           "File": "motions/web-wink-left.motion3.json",
-          "FadeInTime": 1.2,
-          "FadeOutTime": 1.2
+          "FadeInTime": 0.45,
+          "FadeOutTime": 0.55
         }
       ],
       "TapEyeLeft": [
         {
           "Name": "右眼单眨",
           "File": "motions/web-wink-right.motion3.json",
-          "FadeInTime": 1.2,
-          "FadeOutTime": 1.2
-        }
-      ],
-      "FlickLeft": [
-        {
-          "Name": "左耳轻动",
-          "File": "motions/web-flick-left.motion3.json",
-          "FadeInTime": 1.2,
-          "FadeOutTime": 1.2
-        }
-      ],
-      "FlickRight": [
-        {
-          "Name": "右耳轻动",
-          "File": "motions/web-flick-right.motion3.json",
-          "FadeInTime": 1.2,
-          "FadeOutTime": 1.2
-        }
-      ],
-      "Breathe": [
-        {
-          "Name": "舒缓呼吸",
-          "File": "motions/web-breathe.motion3.json",
-          "FadeInTime": 1.2,
-          "FadeOutTime": 1.2
+          "FadeInTime": 0.45,
+          "FadeOutTime": 0.55
         }
       ],
       "Wave": [
         {
-          "Name": "抬手招呼",
+          "Name": "抬手招手",
           "File": "motions/web-wave.motion3.json",
-          "FadeInTime": 1.2,
-          "FadeOutTime": 1.2
+          "FadeInTime": 0.45,
+          "FadeOutTime": 0.55
         }
       ],
       "Stretch": [
         {
-          "Name": "双臂舒展",
+          "Name": "伸懒腰",
           "File": "motions/web-stretch.motion3.json",
-          "FadeInTime": 1.2,
-          "FadeOutTime": 1.2
+          "FadeInTime": 0.45,
+          "FadeOutTime": 0.55
+        }
+      ],
+      "Curtsy": [
+        {
+          "Name": "轻步致意",
+          "File": "motions/web-curtsy.motion3.json",
+          "FadeInTime": 0.45,
+          "FadeOutTime": 0.55
         }
       ],
       "WeightShift": [
         {
-          "Name": "左右换重心",
+          "Name": "摇晃换重心",
           "File": "motions/web-weight.motion3.json",
-          "FadeInTime": 1.2,
-          "FadeOutTime": 1.2
+          "FadeInTime": 0.45,
+          "FadeOutTime": 0.55
+        }
+      ],
+      "LookAround": [
+        {
+          "Name": "左右张望",
+          "File": "motions/web-look-around.motion3.json",
+          "FadeInTime": 0.45,
+          "FadeOutTime": 0.55
+        }
+      ],
+      "JointDance": [
+        {
+          "Name": "全身舒展",
+          "File": "motions/web-joint-dance.motion3.json",
+          "FadeInTime": 0.45,
+          "FadeOutTime": 0.55
         }
       ]
     }
