@@ -762,3 +762,11 @@ print(bytes(a1).decode())
 ```
 
 flag{cust0m_p4ck3r_mpr0t3ct_2026}
+
+## 5 
+
+    0x7ffff7ff8000     0x7ffff7ff9000 r--p     1000       0 [anon_7ffff7ff8]
+    0x7ffff7ff9000     0x7ffff7ffa000 r-xp     1000       0 /memfd:upx (deleted)
+    0x7ffff7ffa000     0x7ffff7ffb000 r--p     1000       0 [anon_7ffff7ffa]
+    0x7ffff7ffb000     0x7ffff7ffd000 rw-p     2000       0 [anon_7ffff7ffb]    
+dump binary memory level3_dump.bin 0x7ffff7ff8000 0x7ffff7ffd000
