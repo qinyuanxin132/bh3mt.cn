@@ -110,7 +110,8 @@ const RELATED_POST_RULES: Array<{ keyword: string; title: string; slug: string }
   { keyword: 'C++ 逆向基础', title: 'C++ 入门学习 #2', slug: 'cpp-xue-xi-2' },
   { keyword: 'Python 逆向', title: '成都好室友 pyc wp', slug: 'xi-dian-ctf-cheng-du-hao-shi-you-wp' },
   { keyword: 'Android 逆向入门', title: 'Linux 下 APK 反编译笔记', slug: 'linuxhuan-jing-xia-de-android-apkfan-bian-yi-xue-xi-bi-ji' },
-  { keyword: '标准 UPX', title: '0xGame ez_upx wp', slug: '0xgame-2026-re-ez_upx-wp' },
+  { keyword: '标准 UPX', title: 'UPX壳及魔改壳 0--> 0.1', slug: 'easy-upx-0-1' },
+  { keyword: '魔改 UPX 修复', title: 'UPX壳及魔改壳 0--> 0.1', slug: 'easy-upx-0-1' },
   { keyword: '花指令识别', title: '花指令学习0-->100', slug: 'hua-zhi-ling-0-0-1' },
 ];
 

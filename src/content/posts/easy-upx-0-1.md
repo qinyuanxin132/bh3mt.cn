@@ -2,7 +2,7 @@
 title: "UPX壳及魔改壳 0--> 0.1"
 slug: "easy-upx-0-1"
 date: 2026-11-30
-updated: 2026-11-30
+updated: 2026-12-02
 published: true
 categories: ["逆向工程"]
 tags: ["UPX","pwndbg"]
@@ -11,6 +11,14 @@ tags: ["UPX","pwndbg"]
 ## UPX壳及魔改壳 0--> 0.1
 
 > 发布于 2026-11-30 10:22:58
+
+> 📦 **配套练习题打包下载（Level 1 ~ 4 + 结业大考 `final_exam` / `final_exam_v2`，共 17KB）**：[packer-lab.tar.gz](/downloads/packer-lab.tar.gz)
+>
+> 下载后在 Linux（x86-64，glibc >= 2.38，需安装 `upx` / `gdb`）终端解压即可全套复现：
+>
+> ```bash
+> mkdir packer-lab && tar -xzf packer-lab.tar.gz -C packer-lab && cd packer-lab && chmod +x *
+> ```
 
 ## Level 1
 
