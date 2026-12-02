@@ -212,6 +212,129 @@ export function initLingLive2D() {
   let position: { x: number; y: number } | undefined;
   let dragging:
     { id: number; x: number; y: number; left: number; top: number } | undefined;
+  type DragPart = "earL" | "earR" | "armL" | "armR" | "legL" | "legR" | "head" | "body";
+  let partDrag:
+    | {
+        id: number;
+        part: DragPart;
+        startX: number;
+        startY: number;
+        scale: number;
+        active: boolean;
+      }
+    | undefined;
+  const dragTargets = new Map<string, number>();
+  const dragOffsets = new Map<string, number>();
+  const clamp = (value: number, min: number, max: number) =>
+    Math.max(min, Math.min(max, value));
+  const classifyDrawable = (id: string): DragPart => {
+    if (/^ArtMeshEarsL/.test(id)) return "earL";
+    if (/^ArtMeshEarsR/.test(id)) return "earR";
+    if (
+      /^(ArtMeshHandwearL|LingUpperArmFillL|LingWristBridgeL|LingHandBackL|LingPalmL|LingCuffLipL)/.test(
+        id,
+      )
+    )
+      return "armL";
+    if (
+      /^(ArtMeshHandwearR|LingUpperArmFillR|LingWristBridgeR|LingHandBackR|LingPalmR|LingCuffLipR)/.test(
+        id,
+      )
+    )
+      return "armR";
+    if (/^(ArtMeshLegwearL|ArtMeshFootwearL|ArtMeshBottomwearL)/.test(id))
+      return "legL";
+    if (
+      /^(ArtMeshLegwearR|ArtMeshFootwearR|ArtMeshBottomwearR|ArtMeshTopwearR3)/.test(
+        id,
+      )
+    )
+      return "legR";
+    if (
+      /^(ArtMeshFace|ArtMeshFrontHair|ArtMeshHeadwear|ArtMeshEye|ArtMeshIrides|ArtMeshNose|ArtMeshMouth|LingFringe|LingFaceDepth|LingNoseDepth)/.test(
+        id,
+      )
+    )
+      return "head";
+    return "body";
+  };
+  const partLabels: Record<DragPart, string> = {
+    earL: "左狐耳",
+    earR: "右狐耳",
+    armL: "左臂",
+    armR: "右臂",
+    legL: "左腿",
+    legR: "右腿",
+    head: "头部",
+    body: "身体",
+  };
+  const setDragTarget = (id: string, value: number) => {
+    dragTargets.set(id, value);
+    if (!dragOffsets.has(id)) dragOffsets.set(id, 0);
+  };
+  const updatePartDragTargets = (part: DragPart, nx: number, ny: number) => {
+    dragTargets.clear();
+    switch (part) {
+      case "armL":
+        setDragTarget("ParamWristLX", clamp(nx * 0.95, -0.85, 0.85));
+        setDragTarget("ParamWristLY", clamp(-ny * 1.0, -0.75, 1.0));
+        setDragTarget("ParamWristLZ", clamp(nx * 0.45 - ny * 0.25, -0.8, 0.8));
+        setDragTarget("ParamTurnL", clamp(nx * 0.55, -0.85, 0.85));
+        setDragTarget("ParamBodyLean", clamp(nx * 0.22, -0.35, 0.35));
+        setDragTarget("ParamAngleX", clamp(nx * 4.5, -8, 8));
+        break;
+      case "armR":
+        setDragTarget("ParamWristRX", clamp(-nx * 0.95, -0.85, 0.85));
+        setDragTarget("ParamWristRY", clamp(-ny * 1.0, -0.75, 1.0));
+        setDragTarget("ParamWristRZ", clamp(-nx * 0.45 + ny * 0.25, -0.8, 0.8));
+        setDragTarget("ParamTurnR", clamp(-nx * 0.55, -0.85, 0.85));
+        setDragTarget("ParamBodyLean", clamp(nx * 0.22, -0.35, 0.35));
+        setDragTarget("ParamAngleX", clamp(nx * 4.5, -8, 8));
+        break;
+      case "earL":
+        setDragTarget("ParamFoxEarPoseL", clamp((nx - ny * 0.65) * 0.75, -0.6, 0.6));
+        setDragTarget("ParamFoxEarTipL", clamp((nx - ny * 0.45) * 0.55, -0.45, 0.45));
+        setDragTarget("ParamAngleZ", clamp(nx * 6.5, -10, 10));
+        setDragTarget("ParamAngleX", clamp(nx * 5.5, -10, 10));
+        setDragTarget("ParamBrowLY", clamp(-ny * 0.35, -0.45, 0.45));
+        break;
+      case "earR":
+        setDragTarget("ParamFoxEarPoseR", clamp((-nx - ny * 0.65) * 0.75, -0.6, 0.6));
+        setDragTarget("ParamFoxEarTipR", clamp((-nx - ny * 0.45) * 0.55, -0.45, 0.45));
+        setDragTarget("ParamAngleZ", clamp(nx * 6.5, -10, 10));
+        setDragTarget("ParamAngleX", clamp(nx * 5.5, -10, 10));
+        setDragTarget("ParamBrowRY", clamp(-ny * 0.35, -0.45, 0.45));
+        break;
+      case "head":
+        setDragTarget("ParamAngleX", clamp(nx * 18, -20, 20));
+        setDragTarget("ParamAngleY", clamp(-ny * 12, -12, 12));
+        setDragTarget("ParamAngleZ", clamp(nx * 9.5, -12, 12));
+        setDragTarget("ParamEyeBallX", clamp(nx * 0.5, -0.6, 0.6));
+        setDragTarget("ParamEyeBallY", clamp(-ny * 0.35, -0.4, 0.4));
+        setDragTarget("ParamBodyAngleX", clamp(nx * 4, -6, 6));
+        setDragTarget("ParamBodyLean", clamp(nx * 0.25, -0.4, 0.4));
+        break;
+      case "legL":
+        setDragTarget("ParamHipL", clamp(nx * 0.75, -0.65, 0.75));
+        setDragTarget("ParamKneeL", clamp(-ny * 0.85, -0.4, 0.85));
+        setDragTarget("ParamAnkleL", clamp(nx * 0.5 + ny * 0.35, -0.65, 0.65));
+        setDragTarget("ParamBodyLean", clamp(-nx * 0.25, -0.4, 0.4));
+        break;
+      case "legR":
+        setDragTarget("ParamHipR", clamp(-nx * 0.75, -0.65, 0.75));
+        setDragTarget("ParamKneeR", clamp(-ny * 0.85, -0.4, 0.85));
+        setDragTarget("ParamAnkleR", clamp(-nx * 0.5 + ny * 0.35, -0.65, 0.65));
+        setDragTarget("ParamBodyLean", clamp(-nx * 0.25, -0.4, 0.4));
+        break;
+      case "body":
+        setDragTarget("ParamBodyLean", clamp(nx * 0.75, -0.8, 0.8));
+        setDragTarget("ParamBodyAngleX", clamp(nx * 7, -8, 8));
+        setDragTarget("ParamBodyAngleZ", clamp(nx * 5, -6, 6));
+        setDragTarget("ParamBodyAngleY", clamp(-ny * 4.5, -5, 5));
+        setDragTarget("ParamAngleZ", clamp(-nx * 4, -8, 8));
+        break;
+    }
+  };
   const motions = lingActions.map((action) => action.group);
   const expressions = ["微笑", "惊讶", "难过", "生气"];
   const actionButtons = root.querySelectorAll<HTMLButtonElement>(
@@ -328,8 +451,8 @@ export function initLingLive2D() {
   };
 
   // Test the actual drawable meshes, not the transparent canvas rectangle.
-  const overModel = (clientX: number, clientY: number) => {
-    if (!model || !open || !modelPoint) return false;
+  const pickModelPart = (clientX: number, clientY: number): DragPart | null => {
+    if (!model || !open || !modelPoint) return null;
     const box = canvas.getBoundingClientRect();
     if (
       clientX < box.left ||
@@ -337,13 +460,14 @@ export function initLingLive2D() {
       clientY < box.top ||
       clientY > box.bottom
     )
-      return false;
+      return null;
     modelPoint.set(clientX - box.left, clientY - box.top);
     model.toModelPosition(modelPoint, modelPoint);
     const x = modelPoint.x,
       y = modelPoint.y;
     const internal = model.internalModel,
       core = internal.coreModel;
+    const ids: string[] = core._model.drawables.ids;
     for (let i = core.getDrawableCount() - 1; i >= 0; i--) {
       if (core.getDrawableOpacity(i) < 0.05) continue;
       const bounds = internal.getDrawableBounds(i, {});
@@ -374,11 +498,13 @@ export function initLingLive2D() {
         )
           continue;
         if (!((ab < 0 || bc < 0 || ca < 0) && (ab > 0 || bc > 0 || ca > 0)))
-          return true;
+          return classifyDrawable(ids[i] ?? "");
       }
     }
-    return false;
+    return null;
   };
+  const overModel = (clientX: number, clientY: number) =>
+    pickModelPart(clientX, clientY) !== null;
   document.addEventListener(
     "wheel",
     (event) => {
@@ -541,7 +667,37 @@ export function initLingLive2D() {
           return limit ? { id, index, limit } : null;
         })
         .filter(Boolean);
+      const parameterIndex = new Map<string, number>();
+      parameters.ids.forEach((id: string, index: number) =>
+        parameterIndex.set(id, index),
+      );
       model.internalModel.on("beforeModelUpdate", () => {
+        // Apply interactive body-part drag offsets, slowly easing back to neutral on release.
+        if (dragOffsets.size > 0) {
+          const followFactor = Math.min(1, frameDelta * 12);
+          const returnDecay = Math.exp(-frameDelta * 1.8);
+          for (const [id, current] of dragOffsets) {
+            const target = dragTargets.get(id);
+            let next: number;
+            if (target !== undefined) {
+              next = current + (target - current) * followFactor;
+            } else {
+              next = current * returnDecay;
+              if (Math.abs(next) < 0.001) {
+                dragOffsets.delete(id);
+                continue;
+              }
+            }
+            dragOffsets.set(id, next);
+            const idx = parameterIndex.get(id);
+            if (idx !== undefined) {
+              parameters.values[idx] =
+                (Number.isFinite(parameters.values[idx])
+                  ? parameters.values[idx]
+                  : parameters.defaultValues[idx]) + next;
+            }
+          }
+        }
         for (const {
           id,
           index,
@@ -804,6 +960,25 @@ export function initLingLive2D() {
     "pointermove",
     (event) => {
       if (!model || !open) return;
+      if (partDrag?.id === event.pointerId) {
+        const dx = event.clientX - partDrag.startX;
+        const dy = event.clientY - partDrag.startY;
+        if (!partDrag.active && Math.hypot(dx, dy) >= 6) {
+          partDrag.active = true;
+          document.body.classList.add("is-ling-dragging");
+          root.dataset.draggingPart = partDrag.part;
+          actionStatus.value = `正在拖动${partLabels[partDrag.part]}，松手后会慢慢回正。`;
+        }
+        if (partDrag.active) {
+          if (event.cancelable) event.preventDefault();
+          updatePartDragTargets(
+            partDrag.part,
+            dx / partDrag.scale,
+            dy / partDrag.scale,
+          );
+          return;
+        }
+      }
       const onBody =
         event.pointerType !== "touch" &&
         overModel(event.clientX, event.clientY);
@@ -828,7 +1003,7 @@ export function initLingLive2D() {
         ),
       };
     },
-    { signal, passive: true },
+    { signal, passive: false },
   );
   document.addEventListener(
     "pointerleave",
@@ -846,6 +1021,7 @@ export function initLingLive2D() {
         !model ||
         !open ||
         paused ||
+        (event.pointerType === "mouse" && event.button !== 0) ||
         (event.target as Element)?.closest(
           "a,button,input,textarea,select,summary,[contenteditable]",
         )
@@ -859,23 +1035,55 @@ export function initLingLive2D() {
         event.clientY > rect.bottom
       )
         return;
-      const hits = model.hitTest(
-        event.clientX - rect.left,
-        event.clientY - rect.top,
-      );
-      const hitMotions: Record<string, string> = {
-        Head: "TapHead",
-        EarLeft: "TapEarLeft",
-        EarRight: "TapEarRight",
-        EyeLeft: "TapEyeLeft",
-        EyeRight: "TapEyeRight",
+      const part = pickModelPart(event.clientX, event.clientY);
+      if (!part) return;
+      partDrag = {
+        id: event.pointerId,
+        part,
+        startX: event.clientX,
+        startY: event.clientY,
+        scale: Math.max(60, rect.height * 0.24),
+        active: false,
       };
-      const hit = ["EyeLeft", "EyeRight", "EarLeft", "EarRight", "Head"].find(
-        (name) => hits.includes(name),
-      );
-      if (hit) interact(hitMotions[hit]);
     },
-    { signal, passive: true },
+    { signal },
+  );
+  const finishPartDrag = (event: PointerEvent, canceled = false) => {
+    if (!partDrag || partDrag.id !== event.pointerId) return;
+    const current = partDrag;
+    partDrag = undefined;
+    dragTargets.clear();
+    document.body.classList.remove("is-ling-dragging");
+    delete root.dataset.draggingPart;
+    if (current.active) {
+      actionStatus.value = `${partLabels[current.part]}正在慢慢回正…`;
+      return;
+    }
+    if (canceled || !model || !open || paused) return;
+    const rect = canvas.getBoundingClientRect();
+    const hits = model.hitTest(
+      event.clientX - rect.left,
+      event.clientY - rect.top,
+    );
+    const hitMotions: Record<string, string> = {
+      Head: "TapHead",
+      EarLeft: "TapEarLeft",
+      EarRight: "TapEarRight",
+      EyeLeft: "TapEyeLeft",
+      EyeRight: "TapEyeRight",
+    };
+    const hit = ["EyeLeft", "EyeRight", "EarLeft", "EarRight", "Head"].find(
+      (name) => hits.includes(name),
+    );
+    if (hit) interact(hitMotions[hit]);
+  };
+  document.addEventListener("pointerup", (event) => finishPartDrag(event), {
+    signal,
+  });
+  document.addEventListener(
+    "pointercancel",
+    (event) => finishPartDrag(event, true),
+    { signal },
   );
   drag.addEventListener(
     "pointerdown",
@@ -939,6 +1147,10 @@ export function initLingLive2D() {
   document.addEventListener(
     "astro:before-swap",
     () => {
+      partDrag = undefined;
+      dragTargets.clear();
+      document.body.classList.remove("is-ling-dragging");
+      delete root.dataset.draggingPart;
       if (showcasing) dialog.close();
     },
     { signal },

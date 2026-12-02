@@ -86,6 +86,35 @@ const os = require("node:os");
       .locator(".ling-live2d-settings-panel")
       .boundingBox();
     assert.ok(movedPanel.x >= 0 && movedPanel.x + movedPanel.width <= 1440);
+    // Drag Ling's head to the right and verify it moves, then slowly returns on release.
+    const dragCanvas = await p.locator("canvas").boundingBox();
+    const headX = dragCanvas.x + dragCanvas.width * 0.5;
+    const headY = dragCanvas.y + dragCanvas.height * 0.25;
+    await p.mouse.move(headX, headY);
+    await p.mouse.down();
+    await p.mouse.move(headX + 85, headY - 25, { steps: 10 });
+    await p.waitForTimeout(350);
+    const draggingPart = await p
+      .locator(".ling-live2d")
+      .getAttribute("data-dragging-part");
+    assert.ok(draggingPart, "Dragging on Ling should set data-dragging-part");
+    const draggedAngleX = (await p.evaluate(() => window.__lingAudit)).last
+      .ParamAngleX;
+    assert.ok(
+      draggedAngleX > 5,
+      `Dragging head right should turn ParamAngleX positive (got ${draggedAngleX})`,
+    );
+    await p.mouse.up();
+    await p.waitForTimeout(1800);
+    const returnedAngleX = (await p.evaluate(() => window.__lingAudit)).last
+      .ParamAngleX;
+    assert.ok(
+      returnedAngleX < draggedAngleX - 2,
+      `After release, head should slowly return toward neutral (${draggedAngleX} -> ${returnedAngleX})`,
+    );
+    console.log(
+      `body-part drag (${draggingPart}) + slow return verified: ParamAngleX ${draggedAngleX.toFixed(2)} -> ${returnedAngleX.toFixed(2)}`,
+    );
     console.log("6 presets switched and persisted");
     for (const action of lingActions) {
       await p.locator(".ling-live2d-action").selectOption(action.group);
