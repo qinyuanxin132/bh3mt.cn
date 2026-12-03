@@ -84,7 +84,7 @@ tags: ["vps"]
    `https://github.com/amnezia-vpn/amnezia-client/releases`
 2. 打开 **AmneziaVPN**，选择 **`Self-hosted VPN（自建服务器）`**。
 3. 填写服务器连接信息：
-   * **Server IP**：你的东京公网 IP（如 `54.95.51.211`）
+   * **Server IP**：你的东京公网 IP（如 `54.95.**.***`）
    * **Username**：**`ubuntu`**（AWS Ubuntu 默认用户名是 `ubuntu`，不是 `root`）
    * **SSH 密钥**：用文本编辑器打开 `.pem` 文件（或终端执行 `cat ~/Downloads/*.pem`），**完整复制从 `-----BEGIN RSA PRIVATE KEY-----` 到 `-----END RSA PRIVATE KEY-----` 的全部内容**粘贴进去。
 4. 安装类型选择默认的 **`自动（将安装 AmneziaWG 协议）`** → 点击 **`继续`**，等待 1–2 分钟自动部署完成。
