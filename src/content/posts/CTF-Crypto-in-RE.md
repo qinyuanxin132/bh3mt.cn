@@ -345,3 +345,134 @@ for j in range(6,-1,-2):
     t[j+1] = v5
 print(struct.pack('<8I', *t).decode())
 ```
+
+### 4 xtea
+
+先转换成简单的正向python
+
+```python
+#正向
+key = [0xC29A8371,0x0D15F0904,0x79CB88EF,0x2A41DB6]
+t = [0xC6C67B5C,0x5576354,0xF6E6BF90,0xA4461A1D,0x241F0188,0x9659DAFD,0x945722CC,0x2BC403A4]
+
+
+for j in range(0,7,2):
+    v6 = t[j]
+    v5 = t[j+1]
+    v4 = 0
+    i = 0
+    while (i <= 0x1A):
+        v6 = (v6 +((((v5 >> 5) ^ (16 * v5)) + v5) ^ (key[(v4 & 3)] + v4))) & 0xffffffff
+        v4 = (v4 + 1831565813) & 0xffffffff
+        v5 = (v5 + ((((v6 >> 5) ^ (16 * v6)) + v6) ^ ((key[(v4 >> 11) & 3]) + v4))) & 0xffffffff
+        i += 1
+    t[j] = v6
+    t[j+1] = v5
+```
+
+然后写逆向脚本
+
+```python
+#逆向
+key = [0xC29A8371,0x0D15F0904,0x79CB88EF,0x2A41DB6]
+t = [0xC6C67B5C,0x5576354,0xF6E6BF90,0xA4461A1D,0x241F0188,0x9659DAFD,0x945722CC,0x2BC403A4]
+
+
+for j in range(0,7,2):
+    v6 = t[j]
+    v5 = t[j+1]
+    v4= 2207636695
+    i = 0
+    while (i <= 0x1A):
+        v5 = (v5 - ((((v6 >> 5) ^ (16 * v6)) + v6) ^ ((key[(v4 >> 11) & 3]) + v4))) & 0xffffffff
+        v4 = (v4 - 1831565813) & 0xffffffff
+        v6 = (v6 - ((((v5 >> 5) ^ (16 * v5)) + v5) ^ (key[(v4 & 3)] + v4))) & 0xffffffff
+        i += 1
+    t[j] = v6
+    t[j+1] = v5
+
+import struct
+print(struct.pack('<8I', *t).decode())
+```
+
+### 5.xxtea
+
+```python
+#正向
+t = [0x08822E8B,0x51221DF1,0xF18192E3,0x71A13ED8,0x21EDA780,0x945F44BB,0xC3586A0D,0xF733EE8C,0x45CC1DCB]
+key = [0xF190A1C3,0x912B6E48,0x17DA4625,0xB7530FC2]
+
+v11 = t[8]
+v10 = 0
+v8 = 0x34//9 + 6
+
+while ( v8 != 0):
+
+    v10 = (v10 - 1640531527) & 0xffffffff
+    v7 = (v10 >> 2) & 3
+    i = 0
+    while (i < 8):
+        v6 = t[i+1];
+        t[i] = ((((v6 ^ v10) + (v11 ^ key[v7 ^ i & 3])) ^ (((4 * v6) ^ (v11 >> 5)) + ((v6 >> 3) ^ (16 * v11))))+t[i]) & 0xffffffff
+        v11 = t[i]
+        i += 1
+
+    t[8] = ((((t[0] ^ v10) + (v11 ^ (key[(v7 ^ i & 3)]))) ^ (((4 * t[0]) ^ (v11 >> 5)) + ((t[0] >> 3) ^ (16 * v11))))+t[8]) &0xffffffff
+    v11 = t[8]
+    v8 -= 1
+```
+
+再化简
+
+```python
+#正向
+t = [0x08822E8B,0x51221DF1,0xF18192E3,0x71A13ED8,0x21EDA780,0x945F44BB,0xC3586A0D,0xF733EE8C,0x45CC1DCB]
+key = [0xF190A1C3,0x912B6E48,0x17DA4625,0xB7530FC2]
+
+v10 = 0
+v8 = 0x34//9 + 6
+
+while ( v8 != 0):
+    v10 = (v10 - 1640531527) & 0xffffffff
+    v7 = (v10 >> 2) & 3
+    i = 0
+
+    v6 = t[i+1]
+    t[i] = ((((v6 ^ v10) + (t[8] ^ key[v7 ^ i & 3])) ^ (((4 * v6) ^ (t[8] >> 5)) + ((v6 >> 3) ^ (16 * t[8]))))+t[i]) & 0xffffffff
+    i += 1
+    while (i < 8):
+        v6 = t[i+1]
+        t[i] = ((((v6 ^ v10) + (t[i-1] ^ key[v7 ^ i & 3])) ^ (((4 * v6) ^ (t[i-1] >> 5)) + ((v6 >> 3) ^ (16 * t[i-1]))))+t[i]) & 0xffffffff
+        i += 1
+    t[8] = ((((t[0] ^ v10) + (t[i-1] ^ (key[(v7 ^ i & 3)]))) ^ (((4 * t[0]) ^ (t[i-1] >> 5)) + ((t[0] >> 3) ^ (16 * t[i-1]))))+t[8]) &0xffffffff
+    v8 -= 1
+```
+
+逆向脚本：
+
+```python
+#逆向
+t = [0x08822E8B,0x51221DF1,0xF18192E3,0x71A13ED8,0x21EDA780,0x945F44BB,0xC3586A0D,0xF733EE8C,0x45CC1DCB]
+key = [0xF190A1C3,0x912B6E48,0x17DA4625,0xB7530FC2]
+
+v10 = 3428989683
+v7 = (v10 >> 2) & 3
+v8 = 0x34//9 + 6
+while ( v8 != 0):
+    t[8] = (t[8] - (((t[0] ^ v10) + (t[7] ^ (key[(v7 ^ 8 & 3)]))) ^ (((4 * t[0]) ^ (t[7] >> 5)) + ((t[0] >> 3) ^ (16 * t[7]))))) &0xffffffff
+    i = 8
+    while (i > 1):
+        i -= 1
+        t[i] = (t[i] - (((t[i+1] ^ v10) + (t[i-1] ^ key[v7 ^ i & 3])) ^ (((4 * t[i+1]) ^ (t[i-1] >> 5)) + ((t[i+1] >> 3) ^ (16 * t[i-1]))))) & 0xffffffff
+    i -= 1
+    t[i] = (t[i] - (((t[i+1] ^ v10) + (t[8] ^ key[v7 ^ i & 3])) ^ (((4 * t[i+1]) ^ (t[8] >> 5)) + ((t[i+1] >> 3) ^ (16 * t[8]))))) & 0xffffffff
+    v10 = (v10 + 1640531527) & 0xffffffff
+    v7 = (v10 >> 2) & 3
+    v8 -= 1
+
+import struct
+
+print(struct.pack('<9I', *t).decode())
+```
+
+### Final Exam 综合结业考核
