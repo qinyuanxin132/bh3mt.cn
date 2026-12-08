@@ -23,8 +23,8 @@
 
 ### 模块 C：算法与密码学逆向
 - [x] 位运算与字节变换（XOR、ROL/ROR、移位、掩码、链式异或）与 Python 位宽处理
-- [~] 编码类（标准 Base64 / 换表 Base64 / 魔改 Base32/Base58）
-- [~] 流密码与分组密码入门（RC4、TEA / XTEA / XXTEA 盲识别与独立写解密）
+- [x] 编码类（标准 Base64 / 换表 Base64 / 索引偏移变种与纯手写位拼接硬逆）
+- [x] 流密码与分组密码入门（RC4 / TEA / XTEA / XXTEA 魔改识别与纯手写 Python 硬逆）
 - [ ] 经典密码学特征识别（AES S-box / MD5 / SHA256 / SM4 / CRC32，结合 FindCrypt）
 - [~] 约束求解 Z3（`BitVec`、`LShR`、`ULT/UGT`、`Extract/Concat`、字符集约束）
 - [ ] 简单数学/矩阵/状态机/DFS 迷宫类逆向

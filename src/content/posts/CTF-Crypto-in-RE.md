@@ -12,6 +12,14 @@ tags: ["reverse","Crypto"]
 
 > 发布于 2026-12-7 10:22:58
 
+> 📦 **配套练习题打包下载（Level 1 ~ 4B + 结业大考 `final_exam`，共 8.1KB）**：[crypto-hardrev-lab.tar.gz](/downloads/crypto-hardrev-lab.tar.gz)
+>
+> 下载后在 Linux（x86-64）终端解压即可全套复现（含 `level1` / `level2` / `level3` / `level4a` / `level4b` / `final_exam`，不含源码防剧透）：
+>
+> ```bash
+> mkdir crypto-lab && tar -xzf crypto-hardrev-lab.tar.gz -C crypto-lab && cd crypto-lab && chmod +x *
+> ```
+
 ### Level 1：换表 Base64 硬逆
 
 IDA

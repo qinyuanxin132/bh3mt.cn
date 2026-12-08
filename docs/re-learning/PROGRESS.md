@@ -1,19 +1,18 @@
 # 当前学习进度看板（PROGRESS）
 
-> 最后更新：2026-12-02  
-> 当前所在阶段：**阶段 2（高频加密盲解 + Z3 `BitVec` 进阶 + C++ 逆向映射）**
+> 最后更新：2026-12-07  
+> 当前所在阶段：**阶段 2 尾声（经典加密硬逆已毕业，待补 Z3 `BitVec` 进阶 + C++ 逆向映射 + 陌生真题独立巩固）**
 
 ---
 
 ## 一、当前主线焦点（防跑偏锚点）
 
-1. **最新里程碑 🎉**：打穿 **壳原理 / 魔改 UPX 修复 / 动态找 OEP 手脱壳实战训练营（Level 1 ~ 4 + 零提示补考 `final_exam_v2`）**，10 分钟零提示一把速通「魔改 UPX + `ptrace` 反调试 + `mmap`/`mprotect` 自定义加密壳」双层大考并解出 `flag{r3t4k3_p4ck3r_s_r4nk_2026!}`，**模块 E「标准 UPX 查壳与脱壳」与「魔改 UPX 修复与动态找 OEP 手动脱壳」正式双双点亮 `[x]`，累计点亮 13 颗 `[x]` 星点！**
-2. **前序里程碑**：零提示独立打穿 **花指令无提示去花大考**（`flag{d3junk_m4st3r_s_r4nk_2026}`）与 **Linux 动调综合结业大考**（`flag{gdb_gr4du4t3_s_r4nk_2026}`）。
-3. **阶段 2 主线（预计 2~3 周）**：
-   - **经典加密盲解**：无提示独立解出 换表 Base64、魔改 RC4、魔改 TEA/XTEA 各 1~2 题；
-   - **Z3 进阶**：补齐 `ULT/UGT`、`Concat/Extract` 与可见字符集约束；
-   - **C++ 逆向映射**：用自己写的 C++（`class`/`std::string`/`std::vector`/虚表）对照 IDA 伪代码；
-   - **真实 CTF 平台实战**：穿插刷 BUUCTF / NSSCTF / MoeCTF 的 Linux Reverse 真题保持手感。
+1. **最新里程碑 🎉**：纯手写原生 Python 打穿 **阶段 2 经典加密硬逆训练营（Level 1 ~ 4B + Final Exam 共 6 关）**——覆盖换表+偏移 Base64、魔改 RC4、魔改 TEA、魔改 XTEA、XXTEA 以及 PIE 去符号双层结业大考（`flag{trace_layers_then_reverse_order!!!}`），**模块 C「编码类」与「流密码与分组密码入门」正式双双点亮 `[x]`，累计点亮 15 颗 `[x]` 星点！**
+2. **前序里程碑**：零提示 S-RANK 打穿 **壳与动态找 OEP 手脱壳大考**（`flag{r3t4k3_p4ck3r_s_r4nk_2026!}`）、**花指令无提示去花大考**（`flag{d3junk_m4st3r_s_r4nk_2026}`）与 **Linux 动调综合结业大考**（`flag{gdb_gr4du4t3_s_r4nk_2026}`）。
+3. **阶段 2 剩余收尾项**：
+   - **陌生加密真题独立巩固**：做 2~3 道减少提示的真实 CTF 编码/密码混合题（巩固括号优先级、`<=`/`<` 轮数、`=` 填充与 `struct` 转换）；
+   - **Z3 `BitVec` 进阶**：补齐 `ULT/UGT`、`Concat/Extract` 与可见字符集约束；
+   - **C++ 逆向映射**：用自己写的 C++（`class`/`std::string`/`std::vector`/虚表）对照 IDA 伪代码。
 
 ---
 
@@ -23,10 +22,11 @@
 |---|---|---|---|---|
 | S2-01 | `MYCTF 字节锁链` + `动调结业大考` | 无 F5 汇编 + `watch`/条件断点/SMC `dump` | ✅ 已完成 | 独立解出 `flag{Asm_1s_n0t_th4t_h4rd}` 与 `flag{gdb_gr4du4t3_s_r4nk_2026}` |
 | S2-01b | `junk-code-lab` 无提示去花训练营（5 关） | 互补跳转 / 假 `call` 平栈 / 重叠指令 / 不透明谓词 / Python 批量去花 | ✅ 已完成 | 5 关全通，结业大考 `flag{d3junk_m4st3r_s_r4nk_2026}` S-RANK 毕业 |
-| S2-01c | **壳专题（UPX 原理 / 魔改 UPX 修复 / 动态找 OEP 手脱壳）** | `readelf` 查壳、修 `UPX!` 特征字、不靠 `upx -d` 用 `pwndbg` 找 OEP 脱壳、自制壳 `mprotect` 通用手脱 | ✅ 已完成 | 4 关 + 零提示补考 `final_exam_v2`（`flag{r3t4k3_p4ck3r_s_r4nk_2026!}`）10 分钟 S-RANK 毕业 |
-| S2-02 | `换表 Base64` 盲解实战 | 识别 64 字节自定义码表与魔改填充 | 🔄 下一目标 | 正式回归阶段 2 经典加密盲解主线 |
-| S2-03 | `魔改 RC4` 盲解实战 | 识别 KSA/PRGA 256 字节 S 盒与魔改点 | ⏳ 待做 | 不看 WP 独立写解密 |
-| S2-04 | `魔改 TEA / XTEA` 盲解实战 | 识别 `0x9E3779B9` 魔数、32 轮与 `& 0xffffffff` | ⏳ 待做 | 练 32 位 ARX 逆推 |
+| S2-01c | 壳专题（UPX / 魔改 UPX / 动态找 OEP 手脱壳） | `readelf` 查壳、修 `UPX!`、动态找 OEP、自制壳 `mprotect` 通用手脱 | ✅ 已完成 | 4 关 + 零提示补考 `final_exam_v2`（`flag{r3t4k3_p4ck3r_s_r4nk_2026!}`）10 分钟 S-RANK 毕业 |
+| S2-02 | `换表 Base64` 硬逆实战 | 64 字符表指纹、索引偏移、纯手写高低位拼装 | ✅ 已完成 | Level 1 + Final Exam 外层实测通过 |
+| S2-03 | `魔改 RC4` 硬逆实战 | 256 字节 S 盒 KSA/PRGA、撤销后置加法再异或 | ✅ 已完成 | Level 2 实测通过 |
+| S2-04 | `魔改 TEA / XTEA / XXTEA` 硬逆实战 | 自定义 delta/轮数、`sum` 轮中更新、XXTEA 去依赖原地倒推 | ✅ 已完成 | Level 3 / 4A / 4B + Final Exam（`flag{trace_layers_then_reverse_order!!!}`）全通 |
+| S2-04b | 陌生 CTF 加密混合真题（2~3 题） | 少提示独立识别与硬逆，消除小细节失误 | 🔄 推荐下一步 | 巩固经典加密实战稳定性 |
 | S2-05 | `Z3 BitVec` 综合约束题 | `LShR` + `ULT/UGT` + `Extract/Concat` | ⏳ 待做 | 练工程化 Z3 建模 |
 | S2-06 | `C++ 逆向映射` 实验 | `this` 指针、`std::string`、`std::vector`、虚表 | ⏳ 待做 | 结合 `cpp-xue-xi-2.md` 实战 |
 
@@ -51,4 +51,6 @@
 
 ## 四、下一步具体行动（下次对话直接从这里开始）
 
-- **立即开始**：进入 `S2-02` **经典加密盲解专项**——从 **换表 Base64**（随后衔接魔改 RC4、魔改 TEA/XTEA）开始，无提示独立识别与写解密脚本，逐个点亮模块 C 的核心 `[x]` 节点。
+- **推荐选择**：
+  1. 先刷 2~3 道真实 CTF 平台（BUUCTF / NSSCTF）的陌生编码/密码混合题，脱离提示巩固加密硬逆手感；
+  2. 或直接开启 **`S2-05 Z3 BitVec` 进阶** / **`S2-06 C++ 逆向映射`**，收官整个阶段 2。
