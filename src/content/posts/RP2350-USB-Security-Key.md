@@ -10,9 +10,14 @@ tags: ["rp2350", "pico2", "fido2", "passkey", "openpgp", "piv", "hardware-securi
 
 ## 用几十块钱的 RP2350（Pico 2）手搓全功能 USB 安全密钥：FIDO2 / Passkey + OpenPGP + PIV + OATH 保姆级复刻与使用手册
 
-> 📦 **配套完整复刻包下载（已验双固件 UF2 + 源码补丁 + 固定版本构建脚本 + 验收工具，共 646KB）**：[rp2350-usb-security-key-repro.tar.gz](/downloads/rp2350-usb-security-key-repro.tar.gz)
+> 📦 **配套完整复刻包下载（标准安全版，含已验双固件 UF2 + 补丁 + 构建脚本 + 验收工具，共 646KB）**：[rp2350-usb-security-key-repro.tar.gz](/downloads/rp2350-usb-security-key-repro.tar.gz)
 >
-> 下载后在 Linux 终端解压并校验即可直接复刻（公开包已剔除作者个人板卡的原厂 Flash 快照，请按第 3.2 节先备份你自己的板子）：
+> ✨ **作者同款定制增强版单文件 UF2（701KB，开箱即刷）**：[librekeys-pico-fido2-7.4-custom-rgb-nopin.uf2](/downloads/librekeys-pico-fido2-7.4-custom-rgb-nopin.uf2)
+> - 在标准组合版基础上额外包含：**冷插免 PIN `sudo`/登录支持** + **GPIO 16 四颗 WS2812 333Hz 真彩微光灯条** + **`USER` 键自动识别（短按切 4 种灯效 / 长按切 4 档亮度）** + **GPIO 25 绿灯硬件 PWM 低亮呼吸定位**（仍保持零 OTP 写入、零防回滚，不含任何个人私钥，适用于任意 ≥4 MiB Flash 的 RP2350 / Pico 2 兼容板）。
+> - SHA-256：`5fb2a3d65f2a1d296e987d6d8c8d79264c128b268e3b81fd54a80d77589a888f`
+> - ⚠️ 注：该增强版为了实现拔插后无需先输 PIN 即可 `pam_u2f` 免密 `sudo`/解锁，关闭了 Flash 主密钥的 PIN 二次加密；仅推荐自用不带出门的桌面场景，外出随身使用请刷上面标准复刻包里的默认固件。
+>
+> 下载标准复刻包后在 Linux 终端解压并校验即可直接复刻（公开包已剔除作者个人板卡的原厂 Flash 快照，请按第 3.2 节先备份你自己的板子）：
 >
 > ```bash
 > tar -xzf rp2350-usb-security-key-repro.tar.gz
