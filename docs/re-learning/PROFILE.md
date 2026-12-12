@@ -1,22 +1,22 @@
 # 学习者能力画像与诊断（PROFILE）
 
-> 最后更新：2026-12-07  
-> 当前定位：**CTF Reverse 中级进阶（Level 2.5，动调 / 去花 / 手脱壳 / 经典加密硬逆四专题毕业，累计 15 颗 `[x]`）**  
+> 最后更新：2026-12-12  
+> 当前定位：**CTF Reverse 中级进阶（Level 2.5+，动调 / 去花 / 手脱壳 / 经典加密硬逆 / Z3 约束求解五专题毕业，累计 16 颗 `[x]`）**  
 > 实验环境：Arch Linux x86-64 / GCC 16 / GDB + pwndbg / IDA Pro / DIE / UPX 5.2 / Python (venv + z3-solver)  
-> 个人解题偏好：**IDA 伪代码 → 纯原生 Python 正向逐行复刻 → 化简消除跨循环临时变量 → 严格逆序硬逆（保留原变量名，不依赖黑盒加密库）；偏好“先教后练，最终考核”节奏。**
+> 个人解题偏好：**IDA 伪代码 → 纯原生 Python 正向逐行复刻 → 化简消除跨循环临时变量 → 严格逆序硬逆（保留原变量名，不依赖黑盒加密库）；遇到耦合约束善用“Python 硬逆 + Z3 分治”；偏好“先教后练，最终考核”节奏。**
 
 ---
 
-## 一、能力维度总评（截至 2026-12-07 · 经典加密硬逆专题 6 关全通）
+## 一、能力维度总评（截至 2026-12-12 · Z3 `BitVec` 综合终考审核通过）
 
 | 能力维度 | 真实掌握度 | 当前状态与表现 |
 |---|---|---|
 | **GDB / pwndbg 动态调试** | 🟢 已稳 | 零提示打穿 Level 1~7 + 结业大考，熟练串联 `entry` / `$rebase()` / `set $rax` / `set $rip` / `watch` 抓 `.init_array` / 条件断点 `b ... if` / `search` / `dump binary memory` 破 SMC |
-| **算法逆推与经典加密硬逆** | 🟢 已稳（重大突破） | 纯手写原生 Python 通关换表+偏移 Base64、魔改 RC4、魔改 TEA/XTEA/XXTEA 及双层组合结业大考；掌握 64 字符表指纹、256B S 盒、轮函数依赖化简、动态密钥索引、8/32 位截断与 `struct` 小端转换；待通过 2~3 道陌生真题减少提示巩固 |
+| **算法逆推与经典加密硬逆** | 🟢 已稳 | 纯手写原生 Python 通关换表+偏移 Base64、魔改 RC4、魔改 TEA/XTEA/XXTEA 及双层组合结业大考；掌握 64 字符表指纹、256B S 盒、轮函数依赖化简、动态密钥索引、8/32 位截断与 `struct` 小端转换 |
+| **Z3 约束求解** | 🟢 已稳（新晋毕业） | 审核通过 `final_exam_z3` 综合终考，熟练运用 `BitVec`、`LShR`、`ULT/UGT`、`Concat/Extract`、`RotateLeft/Right`、`ZeroExt/SignExt`、多解排除 `unsat` 及自主采用“Python 硬逆 + Z3 分治”；编码时需继续注意位宽与小端字节拼接顺序细节 |
 | **x86-64 汇编阅读** | 🟢 已稳 | 脱离 IDA F5，纯手读 59 行含 8 个协作寄存器的 Win64 汇编独立还原逻辑并解出 `MYCTF 字节锁链` |
 | **对抗与混淆（壳/花指令/反调试）** | 🟢 已稳 | 已实战掌握 Linux `ptrace` 绕过、`.init_array` 隐蔽初始化、SMC 动态 Dump、无提示去花（手工/Python 批量），以及标准/魔改 UPX 修复 + `pwndbg` 动态抓 `munmap`/`mprotect` 找 OEP 与手脱自制加密壳；待补 OLLVM / Windows 反调试 |
-| **Z3 约束求解** | 🟡 入门偏上 | 知道选 `BitVec` 与 `LShR`；待补齐无符号比较（`ULT/UGT`）、位拼接（`Concat/Extract`）与多解约束 |
-| **C++ 逆向与多平台** | 🟡 稳步推进 | C 去符号 ELF 已稳，C++ 刚入门，待建立 C++（`std::string`/`std::vector`/虚表）与 IDA 伪代码的映射；Windows 动调待解锁 |
+| **C++ 逆向与多平台** | 🟡 稳步推进 | C 去符号 ELF 已稳，C++ 刚入门，待建立 C++（`std::string`/`std::vector`/虚表）与 IDA 伪代码的映射（阶段 2 最后一项）；Windows 动调待解锁 |
 
 ---
 
@@ -53,3 +53,4 @@
 12. **手脱壳与内存 Dump 铁律**：内存 `dump binary memory` 出的 `.bin` **只给 IDA 静态分析，不能直接拿来跑 GDB**（动调必须跑原可执行文件或 `upx -d` 还原后的文件）；UPX 5.x 解压后的 `/memfd:upx` 是只读共享页，下断必须用 **`hb *(BASE + 偏移)`**（不能用 `b`，也不能用 `$rebase()`）。
 13. **三类 `catch syscall` 分工与去噪**：`munmap` 抓外层 UPX 自毁跳板、`ptrace` 抓反调试（`returned` 时 `set $rax = 0`）、`mprotect` 抓内层自制壳（盯 `RDX = 5/7` 并用 **`vmmap $rdi`** 区分匿名页与 `ld-linux` 系统库）；有 `ptrace` 时先只挂 `ptrace` 绕过后再挂 `mprotect`，可跳过全部启动期杂音。
 14. **加密硬逆 4 个高频细节**：Python 中 `+`/`-` 优先级高于 `^`（务必加括号）；分清 `<= N`（跑 `N+1` 轮）与 `< N`（跑 `N` 轮）避免算错 TEA `sum` 初值；区分 Base64 结尾 `=` 填充与真实 `0x00` 字节；多层加密衔接时注意 `bytes` 与 `struct.unpack('<NI', ...)` 32 位小端整数数组的转换，复刻代码时保持变量名和下标一致。
+15. **Z3 `BitVec` 建模 3 个细节**：C 中 `(int8_t)x` 参与 `int` 运算必须先取低 8 位再 `SignExt(24, ...)`，无符号 `uint8_t` 则用 `ZeroExt(24, ...)`；小端序拼 32 位字必须高字节在前 `Concat(b3, b2, b1, b0)`；遇到多轮非线性变换优先用 Python 逆推脱壳，再把耦合块分治喂给 Z3，最后排除首解确认 `unsat`。

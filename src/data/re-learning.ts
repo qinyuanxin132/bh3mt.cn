@@ -107,7 +107,7 @@ const RELATED_POST_RULES: Array<{ keyword: string; title: string; slug: string }
   { keyword: '位运算与字节变换', title: 'myctf 字节锁链 wp', slug: 'MYCTF-zi-jie-suo-lian-wp' },
   { keyword: '编码类', title: 'CTF Crypto-in-RE 硬逆手记', slug: 'CTF-Crypto-in-RE' },
   { keyword: '流密码与分组密码', title: 'CTF Crypto-in-RE 硬逆手记', slug: 'CTF-Crypto-in-RE' },
-  { keyword: '约束求解 Z3', title: 'Z3 约束求解入门', slug: 'z3-ru-men-1' },
+  { keyword: '约束求解 Z3', title: 'Z3 BitVec 进阶实战', slug: 'z3-01-02' },
   { keyword: 'C++ 逆向基础', title: 'C++ 入门学习 #2', slug: 'cpp-xue-xi-2' },
   { keyword: 'Python 逆向', title: '成都好室友 pyc wp', slug: 'xi-dian-ctf-cheng-du-hao-shi-you-wp' },
   { keyword: 'Android 逆向入门', title: 'Linux 下 APK 反编译笔记', slug: 'linuxhuan-jing-xia-de-android-apkfan-bian-yi-xue-xi-bi-ji' },
