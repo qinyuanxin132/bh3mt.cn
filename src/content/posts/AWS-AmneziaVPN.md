@@ -4,7 +4,7 @@ slug: "AWS-AmneziaVPN"
 date: 2026-12-03
 updated: 2026-12-03
 published: true
-categories: ["其他"]
+categories: ["Linux 与折腾"]
 tags: ["vps"]
 ---
 

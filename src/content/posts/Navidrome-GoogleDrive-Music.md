@@ -4,7 +4,7 @@ slug: "Navidrome-GoogleDrive-Music"
 date: 2026-12-10
 updated: 2026-12-10
 published: true
-categories: ["其他"]
+categories: ["Linux 与折腾"]
 tags: ["vps", "navidrome", "rclone", "google-drive"]
 ---
 

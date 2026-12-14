@@ -5,7 +5,7 @@ date: 2026-11-26
 updated: 2026-11-26
 published: true
 categories: ["逆向工程"]
-tags: ["GDB", "pwndbg"]
+tags: ["花指令", "IDA", "去花"]
 ---
 
 > 📦 **配套练习题打包下载（Level 1 ~ 4 + 结业大考 `final_exam`，共 5.2KB）**：[junk-code-lab.tar.gz](/downloads/junk-code-lab.tar.gz)

@@ -5,7 +5,7 @@ date: 2026-12-7
 updated: 2026-12-7
 published: true
 categories: ["逆向工程"]
-tags: ["reverse","Crypto"]
+tags: ["Reverse", "Crypto", "Base64", "RC4", "TEA"]
 ---
 
 ## CTF Crypto-in-RE 硬逆手记：Base64 / RC4 / TEA

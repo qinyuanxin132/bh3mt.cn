@@ -4,7 +4,7 @@ slug: "xi-dian-ctf-2026-ni-xiang-gong-cheng-ru-men-zhi-bei"
 date: 2026-09-23
 updated: 2026-09-23
 published: true
-categories: ["CTF Writeup"]
+categories: ["逆向工程"]
 tags: ["西电CTF 2026", "Reverse"]
 ---
 

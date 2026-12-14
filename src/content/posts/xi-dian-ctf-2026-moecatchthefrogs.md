@@ -5,7 +5,7 @@ date: 2026-09-22
 updated: 2026-09-22
 published: true
 categories: ["CTF Writeup"]
-tags: ["西电CTF 2026", "Reverse"]
+tags: ["西电CTF 2026", "Web"]
 ---
 
 # 西电CTF 2026 MoeCatchTheFrogs

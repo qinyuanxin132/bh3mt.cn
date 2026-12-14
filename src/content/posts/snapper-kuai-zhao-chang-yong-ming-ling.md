@@ -4,7 +4,7 @@ slug: "snapper-kuai-zhao-chang-yong-ming-ling"
 date: 2026-06-22
 updated: 2026-06-22
 published: true
-categories: ["Linux 与工具"]
+categories: ["Linux 与折腾"]
 tags: ["Linux", "Snapper"]
 ---
 

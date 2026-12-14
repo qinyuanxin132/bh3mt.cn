@@ -4,7 +4,7 @@ slug: "cr6609-campus-vpn-amneziawg"
 date: 2026-12-10
 updated: 2026-12-10
 published: true
-categories: ["Linux 与工具"]
+categories: ["Linux 与折腾"]
 tags: ["OpenWrt", "ImmortalWrt", "CR6609", "AmneziaWG", "校园网"]
 ---
 

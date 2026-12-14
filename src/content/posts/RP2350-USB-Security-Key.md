@@ -4,7 +4,7 @@ slug: "RP2350-USB-Security-Key"
 date: 2026-12-10
 updated: 2026-12-10
 published: true
-categories: ["其他"]
+categories: ["Linux 与折腾"]
 tags: ["rp2350", "pico2", "fido2", "passkey", "openpgp", "piv", "hardware-security"]
 ---
 
