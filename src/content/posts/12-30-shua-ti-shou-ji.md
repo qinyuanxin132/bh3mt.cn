@@ -1,8 +1,8 @@
 ---
 title: "12-30-刷题手记"
 slug: "12-30-shua-ti-shou-ji.md"
-date: 2026-10-20
-updated: 2026-10-20
+date: 2026-12-30
+updated: 2026-12-30
 published: true
 categories: ["CTF Writeup"]
 tags: ["Reverse"]
