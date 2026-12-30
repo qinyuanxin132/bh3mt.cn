@@ -4,13 +4,13 @@ slug: "12-16-shua-ti-shou-ji"
 date: 2026-12-16
 updated: 2026-12-16
 published: true
-categories: []
-tags: []
+categories: ["CTF Writeup"]
+tags: ["Reverse", "SMC", "GDB", "pwndbg", "AmateursCTF", "LACTF"]
 ---
 
-> AI请读：题目在/home/qinyuanxin132/Downloads/CTF-Reverse-10/10-headache/，记得做好可下载以及删除这句话
-
 ## 10   headache    AmateursCTF 2023 · ELF64    ★★★★☆  保护、综合校验
+
+> 📦 **原题附件下载（15KB）**：[headache.tar.gz](/downloads/headache.tar.gz)
 
 ### ida打开
 
@@ -149,7 +149,9 @@ __int64 __fastcall sub_4012A4(__int64 a1)
 
 尝试写脚本
 
-## 1
+## 1   ctfd_plus   LACTF · ELF64
+
+> 📦 **原题附件下载（2.7KB）**：[ctfd_plus.tar.gz](/downloads/ctfd_plus.tar.gz)
 
 ### python解密脚本
 ```python

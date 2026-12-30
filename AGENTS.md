@@ -26,6 +26,7 @@ Consult these guides before working on related tasks:
 Personal CTF Reverse learning profile, roadmap, active progress board, and logs live in `docs/re-learning/` (excluded from Astro blog posts).
 
 When assisting with CTF Reverse learning, planning, or practice:
-- Read `docs/re-learning/README.md`, `docs/re-learning/PROGRESS.md`, and `docs/re-learning/PROFILE.md` first.
+- Read `docs/re-learning/README.md`, `docs/re-learning/PROGRESS.md`, `docs/re-learning/PROFILE.md`, and `docs/re-learning/ai-sync/BOARD.md` first.
+- Use `docs/re-learning/ai-sync/BOARD.md` and `docs/re-learning/ai-sync/handoffs/` for cross-AI collaboration, handoffs, and review requests.
 - Update `docs/re-learning/PROGRESS.md` and `docs/re-learning/LOG.md` after finishing exercises or assessments.
 

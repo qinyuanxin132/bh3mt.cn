@@ -158,3 +158,15 @@
 - 已发放新零提示综合考核 `final_exam_z3`。出题侧通过唯一性、ELF 正反例与输入格式验证，待学习者独立提交。
 - `final_exam_z3` 综合考核通过。用户自主分析校验流程，采用 Python 逆推与 Z3 分治并写出求解脚本。过程中针对位宽、字节拼接和逆运算顺序做过局部代码纠错。复核时排除首解后得到 `unsat`，本人运行 `./final_exam_z3 'fcummeaexvjq'` 得到 `Correct!`。
 - **上级审核通过（2026-12-12）**：核验 `final_exam_z3.c` 考点含金量与全系列验收证据，确认已具备工程级 Z3 `BitVec` 建模与“Python 硬逆 + Z3 分治”能力，**批准点亮模块 C「约束求解 Z3」为 `[x]`（15 颗 → 16 颗 `[x]`）**。
+
+---
+
+## 2026-12-14 ~ 2026-12-16｜真题实战连破（NewStarCTF Week2 + LACTF + AmateursCTF 探索）
+
+- **NewStarCTF 2025 Week2**：
+  - `Forgotten_Code`：将裸 Windows `.s` 交叉汇编为 `.o` 丢进 IDA（`__usercall` / Visual C++ ABI），纯手写小端拼接与交替异或密钥 TEA 硬逆一次秒出 `flag{4553m81y_5_s0o0o0_345y_jD5yQ5mD9}`。
+  - `采一朵花，送给艾达 (1)`：手工 NOP 三段套娃永恒跳转花指令并重建 `main`，纯手写魔改 RC4 解出 `flag{Junk_C0d3s_4Re_345y_t0_rEc0gn1Ze!!}`。
+- **CTF-Reverse-10 赛前真题热身**（见 [12-16-刷题手记](../../src/content/posts/12-16-shua-ti-shou-ji.md)）：
+  - `01-ctfd-plus`（LACTF）：同时用纯 Python 逆推 + **GDB `commands 1` 断点自动化脚本**（`silent` + `set $eflags = $eflags | 0x40` 改 ZF + `printf "%c", $al` + `c` + `set gdb-workaround-stop-event enabled`）直接吐出 `lactf{m4yb3_th3r3_1s_s0m3_m3r1t_t0_us1ng_4_db}`！
+  - `10-headache`（AmateursCTF 2023）：自主识破多层套娃 SMC，动调改 ZF 绕过首层校验 + `dump binary memory` + 编写 Python 回填脚本还原第二层代码，为后续自动化多层解包打下基础。
+
